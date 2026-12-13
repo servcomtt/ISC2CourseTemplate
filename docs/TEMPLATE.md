@@ -146,3 +146,9 @@ does not write `course.config.js` (except `templateVersion`) or `content/src/`, 
   (the "Example" callouts that the AI-103/SC-200 lessons use).
 - `.gitignore` and the Pages leak guard also exclude `.tmp-pdf-extract/`, `qa-*.txt`, Office temp files
   (`~$*`, `*[Autosaved]*`) and `Claude outputs/`.
+
+## ms-template-v6
+
+- Fix: the v5 `.gitignore` line for Office autosave files used `[Autosaved]` unescaped, which git reads as a
+  character class and so ignored almost every file. It is now `*\[Autosaved\]*`, with a test that engine and content
+  files are not ignored.

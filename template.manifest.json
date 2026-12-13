@@ -1,5 +1,5 @@
 {
-  "version": "ms-template-v5",
+  "version": "ms-template-v6",
   "generated": "2026-12-13",
   "files": {
     ".dockerignore": "ed1d12bf3d3c7d5e",
@@ -7,7 +7,7 @@
     ".gitattributes": "c13aa0ba884edde0",
     ".github/workflows/ci.yml": "77b7e7bc3693e3e3",
     ".github/workflows/pages.yml": "675beb33f533e5b7",
-    ".gitignore": "76d19e1fc9cebed9",
+    ".gitignore": "ec738ba72945facb",
     "404.html": "ba728e9a09dca499",
     "Dockerfile.lms": "7806dddd3f348e4e",
     "content/study-spa/assets/styles.css": "93eabbf41b6f3cc3",
@@ -26,7 +26,7 @@
     "docs/OLLAMA_HTTPS.md": "afddddf1d81cff0e",
     "docs/PERFORMANCE_TESTING.md": "317be7dedd5700ae",
     "docs/SEARCH_PLAN.md": "506df794724cb0ab",
-    "docs/TEMPLATE.md": "df4932a9e39d9998",
+    "docs/TEMPLATE.md": "6901e8382e79ed99",
     "index.html": "94edf4f47232e605",
     "middleware/security.js": "2666c5de920b52b8",
     "question-importer/Dockerfile": "b72c7245c4a74084",
@@ -62,7 +62,7 @@
     "tests/landmarks.test.js": "a6f5e4d85a2133ac",
     "tests/ms-v2-features.test.js": "5fbaefec08231022",
     "tests/ms-v3-features.test.js": "12d70497a7b3068f",
-    "tests/ms-v5-quiz-review.test.js": "4c8f971f566255ca",
+    "tests/ms-v5-quiz-review.test.js": "7eed41519db174af",
     "tests/ollama-auth-ui.test.js": "dfa03d176dbd9074",
     "tests/private-files-guard.test.js": "356ad0831da3afb1",
     "tests/qimport-cleanup.test.js": "cded2a4feaf5fe2b",

@@ -68,5 +68,5 @@ content/private/
 # Working files that must never be published (ms-template-v5)
 .tmp-pdf-extract/
 ~$*
-*[Autosaved]*
+*\[Autosaved\]*
 Claude outputs/
