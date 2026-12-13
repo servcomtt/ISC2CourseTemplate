@@ -74,3 +74,57 @@ by `tests/content-integrity.test.js` and the engine behaviour by `tests/ms-v2-fe
 
 `sync-template.js` does not write `course.config.js` (except `templateVersion`), so a course adds `scoring`, `vocab` and
 `legacyStorage` itself.
+
+## ms-template-v3
+
+Every field below is optional and back-compatible: a course without it builds and looks exactly as on ms-template-v2.
+Shapes are checked by `tests/content-integrity.test.js`, behaviour and markup by `tests/ms-v3-features.test.js`.
+
+- **Provided-set bank quality** (`tests/bank-quality.test.js`): for the provided set (`quiz_data_full.js`, nums >= 1000,
+  third-party questions published as-is) these checks are console warnings that list the question numbers: per-option
+  explanations, multi-select stem count ("Choose two"), one answer letter above 40% in a domain, a repeated
+  explanation sentence (e.g. a generic wrong-option line), and PDF hyphen-space splits ("non- authorized"). They fail
+  only when `course.config.js` `bankQuality.strictProvided: true` (the v2 name `strictProvidedExplanations: true` is still
+  accepted and now covers all five). Original practice questions (nums < 1000, from `content/src`) are always strict;
+  OCR tokens, entities, duplicate options and the other scans stay strict for everything.
+- **legacyStorage to an absolute key**: `legacyStorage: [{ from: 'oldKey', toKey: 'fullKey' }]` copies to `fullKey`
+  as is (no `${storagePrefix}_`), alongside the v2 form `{ from, to }`. `toKey` wins when both are given. Same rules:
+  only when the target is absent and the old key exists; the old key is kept; runs once. The engine's display-settings
+  key is **`sx_settings`** (not prefixed; `SETTINGS_KEY` in `index.html`), so a legacy settings key maps with
+  `{ from: 'old_settings', toKey: 'sx_settings' }`. Progress is `${storagePrefix}_state`, practice stats
+  `${storagePrefix}_pq_stats`.
+- **Weight ranges**: a domain in `meta.js` may have `range: '25–30%'` (a `%` is added if missing). Learners see the range
+  instead of `pct` on the Exam domains page (bars keep `pct` widths), the overview-chapter objective list, the
+  `weightsSummary` text and the practice-exam result breakdown (`PQ_DOMAIN_WEIGHT_LABELS`). `pct` still drives the exam
+  deck (`PQ_DOMAIN_WEIGHTS`) and must lie inside the range; weights must still sum to 100.
+- **Seed lab titles**: `db/seeds.sql` drops a leading emoji/pictograph from a lab title ('🎯 Match the ports' ->
+  'Match the ports'); a title that does not start with one is kept whole (v2 always dropped the first word).
+- **Question images**: course-owned `content/src/question-images.json` `{ "<num>": ["file.png", ...] }` (keys starting
+  with `_` are comments) is written into the generated `question_images.js`. A bare file name is served from
+  `quiz_images/`; a relative path (`quiz_images/x.png`, `diagrams/x.svg`) is kept. Absolute paths, URLs and `..` fail the
+  build. A `quiz_data_full.js` that adds its own entries to `QUESTION_IMAGES` at load keeps working (it wins for the same
+  number).
+- **Chapter-quiz rebalance switch**: `course.config.js` `quiz: { rebalanceOptions: false }` keeps chapter-quiz options in
+  their authored order. Default (absent or true) is the v2 behaviour: when one position holds more than 40% of a
+  chapter's single-answer items the options are moved. Set it to false when porting a course whose learners have saved
+  per-answer choices. (Practice-bank items in `content/src` are still rebalanced.)
+- **Topic block pass-through**: a topic paragraph that starts with `<ul>`, `<ol>`, `<figure>`, `<table>`, `<div>`,
+  `<pre>`, `<h4>`, `<h5>` or `<blockquote>` is rendered as is; anything else is wrapped in `<p>`.
+- **Code samples**: a topic may have `code` (string), `codeLang` (default `'python'`; e.g. `'csharp'`, `'bash'`,
+  `'powershell'`, `'json'`) and `codeExplain`: either `[{ line, text }]` (line = 1-based line number, optional) or
+  `[string]` (one entry per code line, in order: entry i is line i + 1). Rendered after the paragraphs as an escaped,
+  monospace, horizontally scrolling, keyboard-focusable block with a language label and a Copy button, then (with
+  `codeExplain`) a "Walk through the code" list. Text is plain; `` `x` `` is shown as code. A porter that showed code
+  as a `<figure class="topic-code">` paragraph can drop that paragraph.
+- **Hands-on on Microsoft Learn**: a chapter may export `learnLabs: [{ title, url, minutes? }]` (https only). Rendered as
+  a card after the chapter's Practice Labs, links open in a new tab, `minutes` shows as "(about N min)".
+- **Rich flashcard backs**: a flashcard may have `notes` (plain text) and `learnModule: { title, url }` (https only), shown
+  under the definition on the back (the back scrolls when needed). Chapters without them keep the v2 markup.
+- **Commonly confused numbers**: a chapter may export `numbersConfused: [{ a, b, tip }]`, and/or the course may keep a
+  course-level `content/src/numbers_confused.js` exporting `[{ ch: ['ch1', 'ch4'], a, b, tip }]` (`ch` = known chapter
+  ids). Rendered as a "Commonly confused" table (This / Not to be confused with / How to tell them apart) on each listed
+  chapter's Numbers to know card and, with a Chapter column, under the combined "Numbers to know — all chapters" section.
+
+The sample course shows a range (domain 1.0), an `<h4>` and a `<blockquote>` paragraph plus a Python code sample with a
+walkthrough (ch2 topic 2), a `learnLabs` card, a rich DNS flashcard and one `numbersConfused` pair (ch1). `sync-template.js`
+does not write `course.config.js` (except `templateVersion`) or `content/src/`, so a course adds these itself.

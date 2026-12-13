@@ -41,6 +41,14 @@ module.exports = {
     { concept: 'DNS port', value: '53', meaning: 'DNS queries use port 53 (UDP for most lookups, TCP for large replies and zone transfers).', exam: 'A firewall rule that blocks port 53 breaks name resolution while IP connectivity still works.', source: 'https://www.rfc-editor.org/rfc/rfc1035' },
     { concept: 'IPv4 address length', value: '32 bits', meaning: 'An IPv4 address is 32 bits, written as four 8-bit octets (0-255).', exam: 'A /24 prefix leaves 8 bits for hosts: 256 addresses.', caveat: 'Some addresses in each subnet are reserved (network and broadcast), and cloud providers often reserve more.', source: 'https://www.rfc-editor.org/rfc/rfc791' },
   ],
+  // Optional (ms-template-v3): "Commonly confused" pairs, shown under the chapter's and the combined Numbers to know.
+  numbersConfused: [
+    { a: 'Port 53 — DNS', b: 'Ports 67/68 — DHCP', tip: 'DNS turns names into addresses (53); DHCP hands out the addresses themselves (67 server, 68 client).' },
+  ],
+  // Optional (ms-template-v3): "Hands-on on Microsoft Learn" card for the chapter. https URLs only; minutes is optional.
+  learnLabs: [
+    { title: 'Exercise: Design and implement a virtual network in Azure', url: 'https://learn.microsoft.com/training/modules/introduction-to-azure-virtual-networks/4-exercise-design-implement-virtual-network-azure', minutes: 15 },
+  ],
   scenarios: [
     ['A user can reach websites by IP address but not by name. Which service is most likely failing?', 'DNS. Name resolution is failing while IP connectivity works.'],
     ['A host can talk to devices on its own subnet but not to the internet. What should you check first?', 'The default gateway setting, because traffic for other networks is sent there.'],
@@ -71,7 +79,8 @@ module.exports = {
     { term: 'Encapsulation', def: 'Wrapping data from a higher layer in the header of a lower layer before sending it.' },
     { term: 'Subnet mask', def: 'A value that splits an IP address into its network part and its host part.' },
     { term: 'Default gateway', def: 'The router a host sends traffic to when the destination is on another network.' },
-    { term: 'DNS', def: 'Domain Name System: translates host names into IP addresses.' },
+    // Optional (ms-template-v3): notes (plain text) and learnModule { title, url } on the back of the card.
+    { term: 'DNS', def: 'Domain Name System: translates host names into IP addresses.', notes: 'Queries use port 53. A name that will not resolve while the IP address works points to DNS.', learnModule: { title: 'Introduction to Azure Virtual Networks', url: 'https://learn.microsoft.com/training/modules/introduction-to-azure-virtual-networks/' } },
   ],
   quiz: [
     { q: 'Which layer of the TCP/IP model adds port numbers?', opts: ['Link', 'Internet', 'Transport', 'Application'], ans: 2, topicIdx: 0, exp: 'TCP and UDP work at the transport layer and use ports to reach the right program.' },

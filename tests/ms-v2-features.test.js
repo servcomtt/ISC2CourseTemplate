@@ -80,7 +80,7 @@ test('the page runs the carry-over before it reads saved state', () => {
   assert.ok(call > 0 && read > call);
   const m = /var COURSE = window\.COURSE = (\{.*?\});<\/script>/.exec(html);
   const pub = JSON.parse(m[1]);
-  assert.deepEqual(pub.legacyStorage, (course.legacyStorage || []).map((p) => ({ from: p.from, to: p.to })));
+  assert.deepEqual(pub.legacyStorage, (course.legacyStorage || []).filter((p) => p && p.from).map((p) => (p.toKey ? { from: p.from, toKey: p.toKey } : { from: p.from, to: p.to })));
 });
 
 test('knowledge-check grading: single letter and multi-answer (order-free, exact set)', () => {

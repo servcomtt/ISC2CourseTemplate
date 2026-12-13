@@ -25,6 +25,41 @@ const plain = (h) => String(h || '').replace(/<[^>]+>/g, ' ');
 const mcq = (b) => b.filter((q) => !q.type || q.type === 'mcq');
 const originalNums = new Set(pub.bank.map((q) => q.num));
 
+// Provided-set policy (template-v10, widened in ms-template-v3). The provided set (quiz_data_full.js, nums >= 1000) is
+// third-party material a course owner publishes as-is. Its gaps in the checks marked "provided: warning" below are
+// reported as a console warning listing the question numbers, unless course.config.js bankQuality.strictProvided
+// (or the older name bankQuality.strictProvidedExplanations) is true. Original practice questions (nums < 1000) are
+// always strict.
+const BQ = (require('../course.config.js').bankQuality) || {};
+const strictProvidedOf = (bq) => !!(bq && (bq.strictProvided || bq.strictProvidedExplanations));
+const STRICT_PROVIDED = strictProvidedOf(BQ);
+const numOf = (b) => parseInt(String(b), 10);
+const isProvidedNum = (n) => Number.isFinite(n) && n >= 1000 && !originalNums.has(n);
+function providedWarning(t, label, bad) {
+  const nums = [...new Set(bad.map(numOf).filter(Number.isFinite))].sort((a, b) => a - b);
+  const msg = `WARNING provided set: ${label}: ${nums.length} questions (${bad.length} findings): ${nums.join(', ')}`;
+  t.diagnostic(msg);
+  console.warn('[bank-quality] ' + msg);
+  return msg;
+}
+test('bankQuality.strictProvided and its older name strictProvidedExplanations both switch the provided set to strict', () => {
+  assert.equal(strictProvidedOf({}), false);
+  assert.equal(strictProvidedOf(undefined), false);
+  assert.equal(strictProvidedOf({ strictProvidedExplanations: true }), true);
+  assert.equal(strictProvidedOf({ strictProvided: true }), true);
+  assert.equal(strictProvidedOf({ strictProvided: false, strictProvidedExplanations: false }), false);
+  assert.equal(isProvidedNum(1000), !originalNums.has(1000));
+  assert.equal(isProvidedNum(1), false);
+});
+/** Fail on original-question findings; provided-set findings fail only when strict, else warn. */
+function gate(t, label, bad) {
+  const orig = bad.filter((b) => !isProvidedNum(numOf(b)));
+  const prov = bad.filter((b) => isProvidedNum(numOf(b)));
+  assert.deepEqual(orig, [], `${label}: original questions`);
+  if (STRICT_PROVIDED) { assert.deepEqual(prov, [], `${label}: provided set (bankQuality.strictProvided)`); return; }
+  if (prov.length) providedWarning(t, label, prov);
+}
+
 for (const [name, set] of [['public', pub], ['full (original + provided set)', all]]) {
   test(`${name} bank: keys are valid and unique per number`, () => {
     const nums = new Set();
@@ -38,7 +73,7 @@ for (const [name, set] of [['public', pub], ['full (original + provided set)', a
     }
   });
 
-  test(`${name} bank: multi-select stems state the number of answers they require`, () => {
+  test(`${name} bank: multi-select stems state the number of answers they require (provided: warning)`, (t) => {
     const bad = [];
     for (const q of mcq(set.bank)) {
       if (q.ans.length < 2) continue;
@@ -47,14 +82,14 @@ for (const [name, set] of [['public', pub], ['full (original + provided set)', a
       const n = NUM_WORDS[m[1].toLowerCase()] || Number(m[1]);
       if (n !== q.ans.length) bad.push(`${q.num}: stem says ${n}, key has ${q.ans.length}`);
     }
-    assert.deepEqual(bad, []);
+    gate(t, 'multi-select stem count', bad);
   });
 
   // Original questions (quiz_data.js) must always be fully explained. The provided set (quiz_data_full.js) often
   // arrives without per-option notes: its gaps are reported as a warning unless course.config.js sets
-  // bankQuality.strictProvidedExplanations: true (do that once a course's provided set is fully explained).
+  // bankQuality.strictProvided (or strictProvidedExplanations): true (do that once a course's provided set is fully explained).
   const provided = name !== 'public';
-  const strict = !provided || !!((require('../course.config.js').bankQuality || {}).strictProvidedExplanations);
+  const strict = !provided || STRICT_PROVIDED;
   test(`${name} bank: every non-key option has its own explanation, none generic${strict ? '' : ' (warning only for the provided set)'}`, (t) => {
     const bad = [];
     for (const q of mcq(set.bank)) {
@@ -75,15 +110,25 @@ for (const [name, set] of [['public', pub], ['full (original + provided set)', a
     }
   });
 
-  test(`${name} bank: no answer position above 40% of single-answer items in any domain`, () => {
-    const by = {};
+  // The public run (original questions) is strict. In the full run a skew is the provided set's (the originals passed
+  // on their own): a warning listing the provided questions keyed with that letter, unless strict.
+  test(`${name} bank: no answer position above 40% of single-answer items in any domain${provided ? ' (provided: warning)' : ''}`, (t) => {
+    const by = {}; const numsBy = {};
     for (const q of mcq(set.bank)) {
       if (q.ans.length !== 1) continue;
       (by[q.topic] = by[q.topic] || {})[q.ans] = ((by[q.topic] || {})[q.ans] || 0) + 1;
+      ((numsBy[q.topic] = numsBy[q.topic] || {})[q.ans] = numsBy[q.topic][q.ans] || []).push(q.num);
     }
     for (const [d, c] of Object.entries(by)) {
       const n = Object.values(c).reduce((a, b) => a + b, 0);
-      for (const [l, v] of Object.entries(c)) assert.ok(v / n <= 0.4, `${d}: ${l} is ${Math.round((100 * v) / n)}% of ${n}`);
+      for (const [l, v] of Object.entries(c)) {
+        if (v / n <= 0.4) continue;
+        const msg = `${d}: ${l} is ${Math.round((100 * v) / n)}% of ${n}`;
+        if (!provided || STRICT_PROVIDED) assert.fail(msg);
+        const prov = numsBy[d][l].filter(isProvidedNum);
+        if (!prov.length) assert.fail(msg);
+        providedWarning(t, `answer letter above 40% (${msg}); provided questions keyed ${l}`, prov.map(String));
+      }
     }
   });
 }
@@ -150,7 +195,7 @@ test('"Best answer:" appears only in the allowlisted arguable items', () => {
 
 // Legitimately repeated sentences: #1211 gives two distractors the same reason ([0-4] includes 10.4).
 const DUP_SENTENCE_OK = new Set(ALLOW.duplicateSentence || []);
-test('explanations do not repeat a sentence or open with a redundant "X) and Y) are correct."', () => {
+test('explanations do not repeat a sentence or open with a redundant "X) and Y) are correct." (provided: warning)', (t) => {
   const bad = [];
   for (const q of fullMcq) {
     if (q.num < 1000 || DUP_SENTENCE_OK.has(q.num)) continue;
@@ -164,7 +209,7 @@ test('explanations do not repeat a sentence or open with a redundant "X) and Y) 
       }
     }
   }
-  assert.deepEqual(bad, []);
+  gate(t, 'repeated explanation sentence', bad);
 });
 
 test('multi-select stems contain a question or instruction before the Select/Choose marker (cf. #1625)', () => {
@@ -199,16 +244,17 @@ test('options are never empty or duplicated within a question', () => {
 // OCR slips that were fixed and must not return. Hyphen-space splits ("non- authorized") are checked bank-wide;
 // #1449's explanation has a legitimate suspended hyphen ("Error- and message-handling").
 const HYPHEN_OK = new Set(ALLOW.hyphenSpace || []);
-test('OCR patterns stay fixed (hyphen-space splits, llS, laC, "lo", property configured, 100 large, LMI)', () => {
-  const bad = [];
+test('OCR patterns stay fixed (hyphen-space splits [provided: warning], llS, laC, "lo", property configured, 100 large, LMI)', (t) => {
+  const bad = []; const hyphen = [];
   for (const q of all.bank) {
     if (q.num < 1000) continue;
     const e = expOf(q);
     const fields = { stem: q.q, ...Object.fromEntries((q.opts || []).map((o) => ['opt' + o[0], optStr(o)])), exp: plain(e.correct) + ' ' + plain(e.wrong) };
     for (const [f, t] of Object.entries(fields)) {
-      if (!(HYPHEN_OK.has(q.num) && f === 'exp') && /\w- (?!(?:and|or|to)\b)\w/.test(t)) bad.push(`${q.num} ${f}: hyphen-space`);
+      if (!(HYPHEN_OK.has(q.num) && f === 'exp') && /\w- (?!(?:and|or|to)\b)\w/.test(t)) hyphen.push(`${q.num} ${f}: hyphen-space`);
       if (/\bllS\b|\blaC\b|\bSRequest\b|\bLMI\b|\bwtiilc\b| lo (?:the|a|prevent|be|use)\b|property configured|\b100 large\b|\ba HSM\b/.test(t)) bad.push(`${q.num} ${f}: OCR token`);
     }
   }
   assert.deepEqual(bad, []);
+  gate(t, 'hyphen-space split', hyphen);
 });

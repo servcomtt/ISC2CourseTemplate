@@ -165,3 +165,104 @@ test('generated KNOWLEDGE_CHECKS region matches the chapter sources', () => {
     assert.equal(html.includes(`id="numbers-${c.id}"`), !!(d.numbers && d.numbers.length), `${c.id} numbers card present only with numbers`);
   }
 });
+
+// ms-template-v3 optional content. A course without these fields passes.
+const chData = (c) => require(path.join(root, 'content', 'src', c.id + '.js'));
+test('domain range (optional): "lo–hi%" string and pct inside it', () => {
+  for (const d of meta.domains) {
+    if (d.range === undefined) continue;
+    const m = /^\s*(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*%?\s*$/.exec(String(d.range));
+    assert.ok(typeof d.range === 'string' && m, `${d.id} range must look like '25–30%': ${d.range}`);
+    assert.ok(Number(m[1]) <= Number(m[2]), `${d.id} range low > high`);
+    assert.ok(d.pct >= Number(m[1]) && d.pct <= Number(m[2]), `${d.id} pct ${d.pct} outside range ${d.range}`);
+  }
+});
+
+test('topic code (optional): code string, codeLang string, codeExplain [{ line, text }] or [string]', () => {
+  for (const c of meta.chapters) {
+    chData(c).topics.forEach((t, ti) => {
+      const at = `${c.id} topic ${ti}`;
+      if (t.code === undefined) {
+        assert.equal(t.codeExplain, undefined, `${at} codeExplain without code`);
+        return;
+      }
+      assert.ok(typeof t.code === 'string' && t.code.trim(), `${at} code must be a non-empty string`);
+      if (t.codeLang !== undefined) assert.ok(typeof t.codeLang === 'string' && /^[A-Za-z0-9+#.-]{1,20}$/.test(t.codeLang), `${at} codeLang`);
+      if (t.codeExplain === undefined) return;
+      assert.ok(Array.isArray(t.codeExplain), `${at} codeExplain must be an array`);
+      const lines = t.code.split('\n').length;
+      t.codeExplain.forEach((x, i) => {
+        if (typeof x === 'string') return;
+        assert.ok(x && typeof x.text === 'string' && x.text.trim(), `${at} codeExplain[${i}] text`);
+        if (x.line !== undefined) assert.ok(Number.isInteger(x.line) && x.line >= 1 && x.line <= lines, `${at} codeExplain[${i}] line ${x.line} not in 1..${lines}`);
+      });
+    });
+  }
+});
+
+test('chapter learnLabs (optional): [{ title, url (https), minutes? }]', () => {
+  for (const c of meta.chapters) {
+    const d = chData(c);
+    if (d.learnLabs === undefined) continue;
+    assert.ok(Array.isArray(d.learnLabs), `${c.id} learnLabs must be an array`);
+    d.learnLabs.forEach((l, i) => {
+      assert.ok(typeof l.title === 'string' && l.title.trim(), `${c.id} learnLabs[${i}] title`);
+      assert.ok(isHttps(l.url), `${c.id} learnLabs[${i}] url must be https: ${l.url}`);
+      if (l.minutes !== undefined) assert.ok(Number.isFinite(l.minutes) && l.minutes > 0, `${c.id} learnLabs[${i}] minutes`);
+    });
+  }
+});
+
+test('flashcard notes / learnModule (optional): notes string, learnModule { title, url (https) }', () => {
+  for (const c of meta.chapters) {
+    chData(c).flashcards.forEach((f, i) => {
+      if (f.notes !== undefined) assert.ok(typeof f.notes === 'string' && f.notes.trim(), `${c.id} flashcards[${i}] notes`);
+      if (f.learnModule !== undefined) {
+        assert.ok(f.learnModule && typeof f.learnModule.title === 'string' && f.learnModule.title.trim(), `${c.id} flashcards[${i}] learnModule.title`);
+        assert.ok(isHttps(f.learnModule.url), `${c.id} flashcards[${i}] learnModule.url must be https`);
+      }
+    });
+  }
+});
+
+test('numbersConfused (optional): chapter [{ a, b, tip }] and content/src/numbers_confused.js [{ ch: [ids], a, b, tip }]', () => {
+  const ids = new Set(meta.chapters.map((c) => c.id));
+  const check = (x, at, needCh) => {
+    for (const k of ['a', 'b', 'tip']) assert.ok(typeof x[k] === 'string' && x[k].trim(), `${at} ${k}`);
+    if (needCh || x.ch !== undefined) {
+      const ch = Array.isArray(x.ch) ? x.ch : [x.ch];
+      assert.ok(ch.length && ch.every((id) => ids.has(id)), `${at} ch must list known chapter ids: ${JSON.stringify(x.ch)}`);
+    }
+  };
+  for (const c of meta.chapters) {
+    const d = chData(c);
+    if (d.numbersConfused === undefined) continue;
+    assert.ok(Array.isArray(d.numbersConfused), `${c.id} numbersConfused must be an array`);
+    d.numbersConfused.forEach((x, i) => check(x, `${c.id} numbersConfused[${i}]`, false));
+  }
+  const f = path.join(root, 'content', 'src', 'numbers_confused.js');
+  if (fs.existsSync(f)) {
+    const list = require(f);
+    assert.ok(Array.isArray(list), 'numbers_confused.js must export an array');
+    list.forEach((x, i) => check(x, `numbers_confused.js[${i}]`, true));
+  }
+});
+
+test('question-images.json (optional): { "<num>": ["file.png", ...] } with relative image paths, rebuilt into question_images.js', () => {
+  const f = path.join(root, 'content', 'src', 'question-images.json');
+  if (!fs.existsSync(f)) return;
+  const raw = JSON.parse(fs.readFileSync(f, 'utf8'));
+  assert.ok(raw && typeof raw === 'object' && !Array.isArray(raw));
+  const ctx = vm.createContext({});
+  vm.runInContext(fs.readFileSync(path.join(spa, 'question_images.js'), 'utf8') + '\nthis.Q = QUESTION_IMAGES;', ctx);
+  for (const [k, v] of Object.entries(raw)) {
+    if (k.startsWith('_')) continue;
+    assert.match(k, /^\d+$/, `key ${k}`);
+    for (const p of (Array.isArray(v) ? v : [v])) {
+      assert.match(String(p), /^(?!.*\.\.)(?!\/)[A-Za-z0-9_][A-Za-z0-9_.\-/]*\.(?:png|jpe?g|gif|webp|svg)$/i, `${k}: ${p}`);
+      const served = String(p).includes('/') ? p : 'quiz_images/' + p;
+      assert.ok((ctx.Q[k] || []).includes(served), `${k}: ${served} missing from question_images.js (run build-content)`);
+      assert.ok(fs.existsSync(path.join(spa, served)), `${k}: ${served} does not exist`);
+    }
+  }
+});

@@ -1,6 +1,6 @@
 'use strict';
 // SAMPLE course outline for the Study Buddy template. A real course replaces this file with its exam objectives:
-// domains (id, name, pct weight, colours, objectives), chapters (id, domain, title, desc, tags, hero, objectives),
+// domains (id, name, pct weight, optional range label such as '40–50%' (ms-template-v3), colours, objectives), chapters (id, domain, title, desc, tags, hero, objectives),
 // examDetails and examTips. Chapter ids must match the chN.js files in this folder.
 const O = (num, title, bullets) => ({ num, title, bullets });
 
@@ -24,7 +24,7 @@ const objectives = {
 };
 
 const domains = [
-  { id: '1.0', name: 'Networking Basics', pct: 45, color: '#0092b8', text: '#00728f', bg: 'rgba(0,146,184,0.12)', objectives: ['1.1', '1.2'].map((k) => objectives[k]) },
+  { id: '1.0', name: 'Networking Basics', range: '40–50%', pct: 45, color: '#0092b8', text: '#00728f', bg: 'rgba(0,146,184,0.12)', objectives: ['1.1', '1.2'].map((k) => objectives[k]) },
   { id: '2.0', name: 'Security Basics', pct: 55, color: '#7b2d8e', bg: 'rgba(123,45,142,0.12)', objectives: ['2.1', '2.2'].map((k) => objectives[k]) },
 ];
 

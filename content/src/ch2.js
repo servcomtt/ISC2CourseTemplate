@@ -16,8 +16,19 @@ module.exports = {
       paragraphs: [
         `<strong>Authentication</strong> proves who you are with one or more factors: something you know (a password), something you have (a phone or token) and something you are (a fingerprint). <strong>MFA</strong> (multifactor authentication) uses factors from at least two different categories.`,
         `<strong>Encryption</strong> makes data unreadable without a key, protecting confidentiality at rest (on disk) and in transit (on the network). A <strong>hash</strong> is a fixed-length fingerprint of data: it cannot be reversed and is used to check integrity.`,
+        // ms-template-v3: top-level <div>, <pre>, <h4>, <h5> and <blockquote> paragraphs are passed through without a <p> wrapper.
+        `<h4>Checking a download</h4>`,
+        `<blockquote>If even one byte of the file changes, its SHA-256 hash changes completely.</blockquote>`,
       ],
       keypoint: 'Two passwords are still one factor. MFA needs two different categories.',
+      // Optional (ms-template-v3): a code sample (codeLang defaults to 'python') and a line-by-line walkthrough.
+      code: "import hashlib\n\ndata = b'quarterly-report.pdf contents'\ndigest = hashlib.sha256(data).hexdigest()\nprint(digest)",
+      codeLang: 'python',
+      codeExplain: [
+        { line: 1, text: 'Load `hashlib`, the Python standard library module for hash functions.' },
+        { line: 4, text: 'Hash the bytes with SHA-256 and turn the result into a 64-character hex string.' },
+        { line: 5, text: 'Compare this value with the one the publisher lists: a match means the data was not changed.' },
+      ],
     },
   ],
   scenarios: [

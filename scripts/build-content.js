@@ -24,8 +24,24 @@ const course = require(path.join(root, 'course.config.js'));
 const chapters = meta.chapters.map((c) => {
   const f = path.join(src, c.id + '.js');
   const data = fs.existsSync(f) ? require(f) : {};
-  return Object.assign({ topics: [], scenarios: [], labs: [], flashcards: [], quiz: [], practice: [], knowledgeChecks: [], numbers: [] }, c, data);
+  return Object.assign({ topics: [], scenarios: [], labs: [], flashcards: [], quiz: [], practice: [], knowledgeChecks: [], numbers: [], learnLabs: [], numbersConfused: [] }, c, data);
 });
+// ms-template-v3: "Commonly confused" numbers. A chapter may export numbersConfused: [{ a, b, tip }]; a course may instead
+// (or also) keep a course-level list in content/src/numbers_confused.js: [{ ch: ['ch1', ...], a, b, tip }].
+const numbersConfused = (() => {
+  const out = [];
+  chapters.forEach((c) => (c.numbersConfused || []).forEach((x) => out.push(Object.assign({}, x, { ch: [c.id] }))));
+  const f = path.join(src, 'numbers_confused.js');
+  if (fs.existsSync(f)) (require(f) || []).forEach((x) => out.push(Object.assign({}, x, { ch: Array.isArray(x.ch) ? x.ch : (x.ch ? [x.ch] : []) })));
+  return out;
+})();
+// ms-template-v3: a domain's official weight may be a range (meta.js `range: '25–30%'`); learners see the range, and
+// `pct` still drives the exam deck maths.
+const weightLabel = (d) => {
+  if (d.range === undefined || d.range === null || !String(d.range).trim()) return `${d.pct}%`;
+  const r = String(d.range).trim();
+  return /%$/.test(r) ? r : r + '%';
+};
 // ms-template-v2 course vocabulary (course.config.js `vocab`): user-visible names for "Domain" and "Objective".
 const V = (() => {
   const v = course.vocab || {};
@@ -54,8 +70,11 @@ function rebalanceSet(items, getPos, setPos) {
   const order = [2, 0, 3, 1];
   single.forEach((it, i) => setPos(it, order[i % 4]));
 }
+// ms-template-v3: course.config.js quiz.rebalanceOptions: false keeps chapter-quiz options in their authored order (a ported
+// course whose learners have saved per-answer choices must not have its options moved). Default: on.
+const REBALANCE_QUIZ = !(course.quiz && course.quiz.rebalanceOptions === false);
 chapters.forEach((c) => {
-  rebalanceSet(
+  if (REBALANCE_QUIZ) rebalanceSet(
     c.quiz || [],
     (q) => (Number.isInteger(q.ans) ? q.ans : null),
     (q, target) => {
@@ -170,11 +189,15 @@ function courseText() {
     examMinutes: course.exam.minutes,
     acronymCount: acronyms.length,
     chapterCount: chapters.length,
-    weightsSummary: meta.domains.map((d) => `${d.name} ${d.pct}%`).join(', '),
+    weightsSummary: meta.domains.map((d) => `${d.name} ${weightLabel(d)}`).join(', '),
     domainCount: meta.domains.length,
     vocabDomain: V.domain, vocabDomains: V.domains, vocabDomainLc: V.domainLc, vocabDomainsLc: V.domainsLc,
     vocabObjective: V.objective, vocabObjectives: V.objectives, vocabObjectiveLc: V.objectiveLc, vocabObjectivesLc: V.objectivesLc,
   };
+}
+// legacyStorage pairs for the page: { from, to } (suffix after `${storagePrefix}_`) or { from, toKey } (a full key, ms-template-v3).
+function legacyPairs() {
+  return (course.legacyStorage || []).filter((p) => p && p.from).map((p) => (p.toKey ? { from: String(p.from), toKey: String(p.toKey) } : { from: String(p.from), to: String(p.to) }));
 }
 // Public, non-secret course settings for the browser (window.COURSE). Never put keys or private paths here.
 function coursePublic() {
@@ -186,7 +209,7 @@ function coursePublic() {
     storagePrefix: course.storagePrefix || course.slug,
     exam: examPublic(),
     vocab: { domain: V.domain, domains: V.domains, objective: V.objective, objectives: V.objectives },
-    legacyStorage: (course.legacyStorage || []).map((p) => ({ from: String(p.from), to: String(p.to) })),
+    legacyStorage: legacyPairs(),
     ai: { topicArea: (course.ai && course.ai.topicArea) || 'concepts' },
     templateVersion: course.templateVersion,
     chapters: chapters.map((c) => c.id),
@@ -223,6 +246,8 @@ function examConstantsJs() {
 const PQ_EXAM_SECONDS = ${course.exam.minutes * 60};
 const PQ_EXAM_MAX_Q = ${course.exam.maxQuestions};
 const PQ_DOMAIN_WEIGHTS = ${JSON.stringify(weights)};
+// What learners see for each weight (the official range when meta.js gives one, else "<pct>%")
+const PQ_DOMAIN_WEIGHT_LABELS = ${JSON.stringify(Object.fromEntries(meta.domains.map((d) => [d.name, weightLabel(d)])))};
 // A practice-readiness line for the pass/fail verdict (Microsoft exams pass at a scaled 700 of 1000, which is not a percentage of questions right).
 const PQ_PRACTICE_PASS_PCT = ${course.exam.passPct};
 // Domain -> chapters whose lessons cover it (used to link missed questions back to lessons)
@@ -235,14 +260,14 @@ function domainsHtml() {
   const rows = meta.domains.map((d) => `        <div class="domain-row">
           <div class="domain-name">${d.id} ${esc(d.name)}</div>
           <div class="domain-bar-wrap"><div class="domain-bar" style="width:${d.pct}%;background:${d.color}"></div></div>
-          <div class="domain-pct" style="color:${textRef(d)}">${d.pct}%</div>
+          <div class="domain-pct" style="color:${textRef(d)}">${esc(weightLabel(d))}</div>
         </div>`).join('\n');
   const acc = meta.domains.map((d) => `      <div class="accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
           <div class="acc-left">
             <span class="acc-badge" style="background:${d.bg};color:${textRef(d)}">${d.id}</span>
             <span>${esc(d.name)}</span>
-            <span class="acc-pct">— ${d.pct}% of exam</span>
+            <span class="acc-pct">— ${esc(weightLabel(d))} of exam</span>
           </div>
           <span class="acc-arrow">▶</span>
         </div>
@@ -309,21 +334,61 @@ ${numbersRowsHtml(list, withChapter)}
           </table>
         </div>`;
 }
+// ms-template-v3 "Commonly confused" pairs: a (one value), b (the value it is mixed up with), tip (how to tell them apart).
+function confusedHtml(list, withChapter, id) {
+  if (!list.length) return '';
+  const chTitle = (cid) => { const c = chapters.find((x) => x.id === cid); return c ? c.title : cid; };
+  return `        <h4 class="confused-title" id="${id}">Commonly confused</h4>
+        <div class="numbers-wrap">
+          <table class="numbers-table confused-table" aria-labelledby="${id}">
+            <thead><tr>${withChapter ? '<th scope="col">Chapter</th>' : ''}<th scope="col">This</th><th scope="col">Not to be confused with</th><th scope="col">How to tell them apart</th></tr></thead>
+            <tbody>
+${list.map((x) => `            <tr>
+${withChapter ? `              <td>${esc(x.ch.map(chTitle).join(', '))}</td>\n` : ''}              <td><strong>${esc(x.a)}</strong></td>
+              <td><strong>${esc(x.b)}</strong></td>
+              <td>${esc(x.tip)}</td>
+            </tr>`).join('\n')}
+            </tbody>
+          </table>
+        </div>`;
+}
 function chapterNumbersHtml(c) {
-  if (!c.numbers.length) return '';
+  const conf = numbersConfused.filter((x) => x.ch.includes(c.id));
+  if (!c.numbers.length && !conf.length) return '';
   return `      <div class="card numbers-card" id="numbers-${c.id}">
         <h3><span class="icon">🔢</span> Numbers to know</h3>
-${numbersTableHtml(c.numbers.map((n) => ({ n, c })), false)}
-      </div>
+${c.numbers.length ? numbersTableHtml(c.numbers.map((n) => ({ n, c })), false) + '\n' : ''}${conf.length ? confusedHtml(conf, false, `confused-${c.id}`) + '\n' : ''}      </div>
 `;
 }
 function allNumbersHtml() {
   const list = chapters.flatMap((c) => c.numbers.map((n) => ({ n, c })));
-  if (!list.length) return '';
+  if (!list.length && !numbersConfused.length) return '';
   return `      <div class="card numbers-card" id="numbers-all">
         <h3><span class="icon">🔢</span> Numbers to know — all chapters</h3>
-${numbersTableHtml(list, true)}
-      </div>`;
+${list.length ? numbersTableHtml(list, true) + '\n' : ''}${numbersConfused.length ? confusedHtml(numbersConfused, true, 'confused-all') + '\n' : ''}      </div>`;
+}
+// ms-template-v3 chapter "Hands-on on Microsoft Learn" card: learnLabs [{ title, url (https), minutes? }].
+function learnLabsHtml(c) {
+  const ok = (c.learnLabs || []).filter((l) => l && safeUrl(l.url));
+  if (!ok.length) return '';
+  return `      <div class="card learn-labs-card" id="learnlabs-${c.id}">
+        <h3><span class="icon">🧑‍💻</span> Hands-on on Microsoft Learn</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">Official exercises in your own Azure subscription. They open in a new tab.</p>
+        <ul class="topic-list learn-lab-list">
+${ok.map((l) => `          <li><a href="${esc(safeUrl(l.url)).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${esc(l.title || l.url)}</a>${Number.isFinite(l.minutes) && l.minutes > 0 ? ` <span class="ll-min">(about ${Math.round(l.minutes)} min)</span>` : ''}</li>`).join('\n')}
+        </ul>
+      </div>
+`;
+}
+// ms-template-v3 flashcard back extras (same markup as fcExtraHtml in index.html): notes (plain text), learnModule { title, url }.
+function fcExtraHtml(card) {
+  if (!card) return '';
+  const notes = typeof card.notes === 'string' && card.notes.trim() ? `<p class="fc-notes">${esc(card.notes).replace(/"/g, '&quot;').replace(/'/g, '&#39;')}</p>` : '';
+  const m = card.learnModule;
+  const u = m && safeUrl(m.url);
+  const q = (x) => esc(x).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const link = u ? `<p class="fc-learn">📘 <a href="${q(u)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${q(m.title || u)}</a></p>` : '';
+  return notes + link;
 }
 // Knowledge checks: one array of items per topic (index matches the chapter's topics). Chapters without any are left out.
 function knowledgeChecksJs() {
@@ -340,7 +405,7 @@ function knowledgeChecksJs() {
 // An overview chapter with no objectives of its own lists every domain instead.
 function objectivesListHtml(c) {
   if (c.objectives.length) return c.objectives.map((o) => `          <li><strong>${esc(V.objective)} ${o.num}</strong> — ${esc(o.title)}</li>`).join('\n');
-  return meta.domains.map((d) => `          <li><strong>${esc(V.domain)} ${d.id}</strong> — ${esc(d.name)} (${d.pct}%)</li>`).join('\n')
+  return meta.domains.map((d) => `          <li><strong>${esc(V.domain)} ${d.id}</strong> — ${esc(d.name)} (${esc(weightLabel(d))})</li>`).join('\n')
     + `\n          <li class="sub">This chapter introduces all ${meta.domains.length} ${esc(V.domainsLc)} at a high level</li>`;
 }
 const BADGE = {
@@ -359,6 +424,7 @@ function chapterHtml(c, i) {
         </div>`).join('\n');
   const scen = c.scenarios.map(([q, a]) => `          <div class="scenario-item"><div class="scenario-q" onclick="toggleScenario(this)"><span class="scenario-toggle-icon">▶</span><span class="sq-text">📌 ${esc(q)}</span></div><div class="scenario-a"><span class="sa-label">✅ Answer</span>${esc(a)}</div></div>`).join('\n');
   const fc0 = c.flashcards[0] || { term: '', def: '' };
+  const richCards = c.flashcards.some((f) => (typeof f.notes === 'string' && f.notes.trim()) || (f.learnModule && safeUrl(f.learnModule.url)));
   const nextBtn = last
     ? `<button class="btn btn-success" onclick="markComplete('${c.id}');showPage('dashboard',null)" style="background:var(--accent-text);color:#fff;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:700;border:none;cursor:pointer">Mark Complete &amp; Finish! 🎉</button>`
     : `<button class="btn btn-primary" onclick="markComplete('${c.id}');showPage('${chapters[i + 1].id}',null)">Mark Complete &amp; Next Chapter ▶</button>`;
@@ -405,7 +471,7 @@ ${scen}
         <h3 style="font-size:16px;font-weight:800;margin-bottom:14px">🧪 Practice Labs</h3>
 ${labs}
       </div>
-      <div class="card flashcard-section">
+${learnLabsHtml(c)}      <div class="card flashcard-section">
         <h3><span class="icon">🃏</span> Flashcards — Click to Flip</h3>
         <div class="flashcard-controls">
           <button class="btn btn-outline" onclick="prevCard('${c.id}')">◀ Prev</button>
@@ -415,7 +481,7 @@ ${labs}
         <div class="flashcard-wrap" onclick="flipCard('${c.id}')">
           <div class="flashcard" id="fc-${c.id}">
             <div class="flashcard-front"><div class="hint">Term</div><div class="term" id="fc-${c.id}-term">${esc(fc0.term)}</div></div>
-            <div class="flashcard-back"><div class="hint">Definition</div><div class="definition" id="fc-${c.id}-def">${esc(fc0.def)}</div></div>
+            <div class="flashcard-back${richCards ? ' fc-rich' : ''}"><div class="hint">Definition</div><div class="definition" id="fc-${c.id}-def">${esc(fc0.def)}</div>${richCards ? `<div class="fc-extra" id="fc-${c.id}-extra">${fcExtraHtml(fc0)}</div>` : ''}</div>
           </div>
         </div>
       </div>
@@ -487,13 +553,21 @@ function buildPractice() {
 }
 
 // ---------- seeds ----------
+// Lab titles in content carry a leading emoji ('🎯 Match the ports'); the seed keeps the words only. A title that does not
+// start with an emoji or pictograph is kept whole (ms-template-v3; earlier versions always dropped the first word).
+const LEAD_PICTO = /^(?:[\p{Extended_Pictographic}\p{Regional_Indicator}][\u{FE0F}\u{200D}\u{20E3}\p{Extended_Pictographic}\p{Emoji_Modifier}]*)+\s*/u;
+function seedLabTitle(title) {
+  const t = String(title);
+  const out = t.replace(LEAD_PICTO, '');
+  return out.trim() ? out : t;
+}
 function seedsSql() {
   const cid = course.seed.courseId;
   const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
   const mods = chapters.map((c, i) => `  ('m-ch${i + 1}-0000-0000-00000000000${i + 1}', '${cid}', '${c.id}', ${q(c.title)}, ${i + 1}, ${c.topics.length}, ${c.flashcards.length}, ${c.quiz.length}, 1)`).join(',\n');
   const labs = [];
   chapters.forEach((c, i) => c.labs.forEach((a, k) => {
-    labs.push(`  ('l-ch${i + 1}-0${k + 1}', 'm-ch${i + 1}-0000-0000-00000000000${i + 1}', ${q(a.id)}, ${q(a.title.replace(/^\S+\s/, ''))}, ${q(a.type)}, ${q(a.instructions)}, 100, 70, ${k + 1}, 1)`);
+    labs.push(`  ('l-ch${i + 1}-0${k + 1}', 'm-ch${i + 1}-0000-0000-00000000000${i + 1}', ${q(a.id)}, ${q(seedLabTitle(a.title))}, ${q(a.type)}, ${q(a.instructions)}, 100, 70, ${k + 1}, 1)`);
   }));
   return `INSERT INTO courses (id, slug, exam_code, title, description, vendor, version, chapter_count, passing_score, is_active)
 VALUES (
@@ -526,6 +600,30 @@ INSERT INTO user_lab_entitlements (id, user_id, lab_id, granted_by)
 SELECT 'ent-demo-' || l.id, 'u-demo-0000-0000-000000000002', l.id, 'u-admin-0000-0000-000000000001'
 FROM labs l
 WHERE l.module_id IN (${chapters.map((c, i) => `'m-ch${i + 1}-0000-0000-00000000000${i + 1}'`).join(', ')});`;
+}
+
+// ---------- question images ----------
+// ms-template-v3: course-owned content/src/question-images.json { "<num>": ["file.png", ...] } is written into
+// question_images.js. A bare file name is served from quiz_images/; a relative path is kept. quiz_data_full.js may still
+// add its own entries into QUESTION_IMAGES at load (that wins for the same number, as before).
+const IMG_PATH = /^(?!.*\.\.)(?!\/)[A-Za-z0-9_][A-Za-z0-9_.\-\/]*\.(?:png|jpe?g|gif|webp|svg)$/i;
+function questionImages() {
+  const f = path.join(src, 'question-images.json');
+  if (!fs.existsSync(f)) return {};
+  const raw = JSON.parse(fs.readFileSync(f, 'utf8'));
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('question-images.json must be an object { "<num>": ["file.png"] }');
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (k.startsWith('_')) continue; // comments
+    if (!/^\d+$/.test(k)) throw new Error(`question-images.json: key "${k}" is not a question number`);
+    const list = Array.isArray(v) ? v : [v];
+    out[k] = list.map((x) => {
+      const p = String(x).trim();
+      if (!IMG_PATH.test(p)) throw new Error(`question-images.json: ${k}: "${p}" is not a relative image path`);
+      return p.includes('/') ? p : 'quiz_images/' + p;
+    });
+  }
+  return out;
 }
 
 // ---------- main ----------
@@ -564,7 +662,7 @@ function main() {
   const { bank, expl } = buildPractice();
   fs.writeFileSync(path.join(spa, 'quiz_data.js'), `const QUIZ_BANK = ${JSON.stringify(bank)};\n`);
   fs.writeFileSync(path.join(spa, 'explanations.js'), `// Generated by scripts/build-content.js — ${course.name} ${course.examCode} practice explanations\nconst EXPLANATIONS = ${json(expl)};\nif (typeof module !== 'undefined') module.exports = { EXPLANATIONS };\n`);
-  fs.writeFileSync(path.join(spa, 'question_images.js'), `const QUESTION_IMAGES = {};\nif (typeof module !== 'undefined') module.exports = { QUESTION_IMAGES };\n`);
+  fs.writeFileSync(path.join(spa, 'question_images.js'), `const QUESTION_IMAGES = ${JSON.stringify(questionImages())};\nif (typeof module !== 'undefined') module.exports = { QUESTION_IMAGES };\n`);
   fs.mkdirSync(path.join(root, 'content', 'question-bank'), { recursive: true });
   fs.writeFileSync(path.join(root, 'content', 'question-bank', 'questions.json'), JSON.stringify(bank, null, 2) + '\n');
 
@@ -596,4 +694,6 @@ function main() {
 
   console.log(`Built: ${chapters.length} chapters, ${chapters.reduce((n, c) => n + c.topics.length, 0)} topics, ${cards} flashcards, ${chapters.reduce((n, c) => n + c.quiz.length, 0)} chapter quiz Qs, ${bank.length} practice Qs, ${chapters.reduce((n, c) => n + c.labs.length, 0)} labs.`);
 }
-main();
+// Run as a script: build. Required (tests): export the pure helpers without writing anything.
+if (require.main === module) main();
+else module.exports = { weightLabel, seedLabTitle, fcExtraHtml, learnLabsHtml, confusedHtml, legacyPairs, questionImages };

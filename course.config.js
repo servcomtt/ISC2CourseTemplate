@@ -8,7 +8,7 @@
 // After editing, run: node scripts/build-content.js
 module.exports = {
   // Template version this course's engine files were last synced from (written by scripts/sync-template.js).
-  templateVersion: 'ms-template-v2',
+  templateVersion: 'ms-template-v3',
 
   // Identity
   slug: 'example',                 // lowercase; db course slug, window.SB_COURSE, docker names
@@ -38,7 +38,13 @@ module.exports = {
 
   // ms-template-v2 (optional): carry saved progress over from older localStorage keys on first load. `to` is appended to
   // `${storagePrefix}_`. Copied only when the new key is absent and the old key exists; old keys are never deleted.
-  // legacyStorage: [{ from: 'oldcourse_state', to: 'state' }, { from: 'oldcourse_pq_stats', to: 'pq_stats' }],
+  // ms-template-v3: `toKey` names a full key instead, e.g. the engine's display settings key 'sx_settings' (not prefixed).
+  // legacyStorage: [{ from: 'oldcourse_state', to: 'state' }, { from: 'oldcourse_pq_stats', to: 'pq_stats' }, { from: 'old_settings', toKey: 'sx_settings' }],
+
+  // ms-template-v3 (optional): rebalanceOptions: false keeps chapter-quiz options in their authored order (default true:
+  // build-content.js moves keys when one position holds more than 40%). Turn it off when porting a course whose learners
+  // have saved per-answer quiz choices.
+  // quiz: { rebalanceOptions: false },
 
   // Code labs (lab type 'code-lab') run Python in the browser with Skulpt from jsDelivr. true adds that origin to the CSP.
   codeLabs: { skulpt: false },
@@ -61,6 +67,8 @@ module.exports = {
   contentMinimums: { topics: 2, scenarios: 2, labs: 2, flashcards: 4, quiz: 2, practiceBank: 9 },
 
   // Optional allowlists for tests/bank-quality.test.js (question numbers with intentional exceptions).
-  // strictProvidedExplanations: true = the provided set (quiz_data_full.js) must explain every wrong option (else a CI warning).
-  bankQuality: { strictProvidedExplanations: true, bestAnswer: [], duplicateSentence: [], duplicateOption: [], hyphenSpace: [] },
+  // strictProvided: true = the provided set (quiz_data_full.js, nums >= 1000) must pass the explanation, multi-select stem
+  // count, answer-letter spread, repeated-sentence and hyphen-space checks (else each is a CI warning listing the numbers).
+  // The older name strictProvidedExplanations is still accepted. Original practice questions are always strict.
+  bankQuality: { strictProvided: true, bestAnswer: [], duplicateSentence: [], duplicateOption: [], hyphenSpace: [] },
 };
