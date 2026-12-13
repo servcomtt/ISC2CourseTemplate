@@ -1,6 +1,9 @@
 # CLAUDE.md
 
-CourseTemplate — the master engine for the CompTIA Study Buddy apps, plus a small SAMPLE course ("Example+",
+MSCourseTemplate (H:\COURSES\Microsoft\MSCourseTemplate, github.com/servcomtt/MSCourseTemplate) — the master engine
+for the Microsoft Study Buddy apps. Forked from the CompTIA CourseTemplate at template-v11 (history kept; tag
+`coursetemplate-v11` marks the fork point). Separate engine: CompTIA fixes are ported by hand or cherry-picked, and
+each one is listed under "Ported from CourseTemplate" below, plus a small SAMPLE course ("Example+",
 EX0-001: 2 domains, 2 chapters, one item of every question type). Express + SQLite API serving a single-page study
 app, plus the question-importer service. Node >= 20, CommonJS, no build step, no framework.
 
@@ -18,7 +21,7 @@ npm test                        # scripts/run-tests.js (tests/**/*.test.js + imp
 node scripts/build-content.js   # regenerate index.html regions, quiz_data.js, explanations.js, labs.js data, questions.json, seeds
 npm run check:question-sync
 node scripts/sync-template.js --write-manifest        # after any engine change (bump templateVersion first)
-node scripts/sync-template.js ../SecurityX            # dry run of a sync into a course; add --apply to write
+node scripts/sync-template.js "../Courses/AI-103-Developing-AI-Apps-and-Agents-on-Azure"   # dry run of a sync into a course; add --apply to write
 ```
 
 DB-backed tests need the native `better-sqlite3` build for the OS they run on (run `npm test` where `npm install` ran).
@@ -45,3 +48,9 @@ Do not hand-edit generated regions (`@@BEGIN/@@END`), `data-course` spans, `quiz
 - Sign in with GitHub (template-v9): `routes/github-auth.js`, off unless `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and
   `PUBLIC_BASE_URL` are set; server deployments only (not GitHub Pages). See `docs/GITHUB_SIGN_IN.md`.
 - After an engine change: sample course builds, `npm test` passes, bump `templateVersion`, `--write-manifest`.
+
+## Ported from CourseTemplate
+
+CompTIA CourseTemplate fixes copied in after the fork (tag and commit of the source, and the ms-template version that took it):
+
+- (none yet)

@@ -57,7 +57,7 @@ VALUES (
   'EX0-001',
   'Example Certification',
   'Sample course that ships with the Study Buddy template: two domains, two chapters and one item of every question type.',
-  'Example Vendor',
+  'Microsoft',
   'V1',
   2,
   70.00,

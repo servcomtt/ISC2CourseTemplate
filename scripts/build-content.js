@@ -204,7 +204,7 @@ function examConstantsJs() {
 const PQ_EXAM_SECONDS = ${course.exam.minutes * 60};
 const PQ_EXAM_MAX_Q = ${course.exam.maxQuestions};
 const PQ_DOMAIN_WEIGHTS = ${JSON.stringify(weights)};
-// A practice-readiness line for the pass/fail verdict (CompTIA does not publish a cut score for every exam).
+// A practice-readiness line for the pass/fail verdict (Microsoft exams pass at a scaled 700 of 1000, which is not a percentage of questions right).
 const PQ_PRACTICE_PASS_PCT = ${course.exam.passPct};
 // Domain -> chapters whose lessons cover it (used to link missed questions back to lessons)
 const PQ_DOMAIN_CHAPTERS = ${JSON.stringify(domainChapters())};
@@ -434,7 +434,7 @@ VALUES (
   ${q(course.examCode)},
   ${q(course.name)},
   ${q(course.description)},
-  ${q(course.vendor || 'CompTIA')},
+  ${q(course.vendor || 'Microsoft')},
   ${q(course.seed.version)},
   ${chapters.length},
   ${Number(course.seed.passingScore).toFixed(2)},

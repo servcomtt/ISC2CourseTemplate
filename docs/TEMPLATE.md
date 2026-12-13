@@ -1,7 +1,7 @@
 # Study Buddy course template
 
-`CourseTemplate` is the master copy of the code every CompTIA Study Buddy app shares (the **engine**). Each course
-folder (SecurityX, DataPlus, …) holds its own **content and settings** and gets the engine by syncing from here.
+`MSCourseTemplate` is the master copy of the code every Microsoft Study Buddy app shares (the **engine**). Each course
+folder (AI-103, SC-200, …) holds its own **content and settings** and gets the engine by syncing from here.
 
 ## What is engine and what is course
 

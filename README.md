@@ -1,8 +1,9 @@
-# CourseTemplate — Study Buddy engine
+# MSCourseTemplate — Microsoft Study Buddy engine
 
-Shared code for the CompTIA Study Buddy exam-prep apps, with a small sample course so the engine can be built and
-tested on its own. Courses (SecurityX, DataPlus, Security+, Server+, Cloud+, SecAI+) keep their own content and sync
-this engine. See [docs/TEMPLATE.md](docs/TEMPLATE.md).
+Shared code for the Microsoft Study Buddy exam-prep apps (AI-103, SC-200, AI-901, AZ-104, AZ-700, MD-102, SC-300),
+with a small sample course so the engine can be built and tested on its own. Each course keeps its own content and
+syncs this engine. Started from the CompTIA CourseTemplate at template-v11 (its history is kept, so CompTIA fixes can be
+cherry-picked); it is a separate engine from then on, versioned `ms-template-vN`. See [docs/TEMPLATE.md](docs/TEMPLATE.md).
 
 ```bash
 npm install

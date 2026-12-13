@@ -4,10 +4,11 @@
 // this file and content/src/ are never overwritten by a sync.
 //
 // The values below describe the template's SAMPLE course ("Example+"). A real course replaces them.
+// Microsoft exams: score 700 of 1000 to pass (scaled, so passPct is only this app's practice readiness line).
 // After editing, run: node scripts/build-content.js
 module.exports = {
   // Template version this course's engine files were last synced from (written by scripts/sync-template.js).
-  templateVersion: 'template-v11',
+  templateVersion: 'ms-template-v1',
 
   // Identity
   slug: 'example',                 // lowercase; db course slug, window.SB_COURSE, docker names
@@ -16,7 +17,7 @@ module.exports = {
   name: 'Example Certification',   // full name, e.g. 'CompTIA SecurityX'
   shortName: 'Example+',           // short name, e.g. 'SecurityX'
   examCode: 'EX0-001',
-  vendor: 'Example Vendor',
+  vendor: 'Microsoft',
   description: 'Sample course that ships with the Study Buddy template: two domains, two chapters and one item of every question type.',
 
   // Practice exam simulation

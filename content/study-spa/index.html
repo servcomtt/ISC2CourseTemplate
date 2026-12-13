@@ -6,7 +6,7 @@
 <!--@@BEGIN course@@-->
 <title>Example Certification Study Buddy</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
-<script>var COURSE = window.COURSE = {"slug":"example","name":"Example Certification","shortName":"Example+","examCode":"EX0-001","storagePrefix":"example","exam":{"maxQuestions":30,"minutes":45,"passPct":75},"ai":{"topicArea":"IT concepts"},"templateVersion":"template-v11","chapters":["ch1","ch2"]};</script>
+<script>var COURSE = window.COURSE = {"slug":"example","name":"Example Certification","shortName":"Example+","examCode":"EX0-001","storagePrefix":"example","exam":{"maxQuestions":30,"minutes":45,"passPct":75},"ai":{"topicArea":"IT concepts"},"templateVersion":"ms-template-v1","chapters":["ch1","ch2"]};</script>
 <style id="course-theme">body.theme-dark, body.theme-contrast { --dtext-1: #0092b8; }</style>
 <!--@@END course@@-->
 <!-- CSP for hosts that cannot set headers (GitHub Pages). frame-ancestors is not supported in meta CSP.
@@ -4938,7 +4938,7 @@ let pqState = {
 const PQ_EXAM_SECONDS = 2700;
 const PQ_EXAM_MAX_Q = 30;
 const PQ_DOMAIN_WEIGHTS = {"Networking Basics":45,"Security Basics":55};
-// A practice-readiness line for the pass/fail verdict (CompTIA does not publish a cut score for every exam).
+// A practice-readiness line for the pass/fail verdict (Microsoft exams pass at a scaled 700 of 1000, which is not a percentage of questions right).
 const PQ_PRACTICE_PASS_PCT = 75;
 // Domain -> chapters whose lessons cover it (used to link missed questions back to lessons)
 const PQ_DOMAIN_CHAPTERS = {"Networking Basics":["ch1"],"Security Basics":["ch2"]};
