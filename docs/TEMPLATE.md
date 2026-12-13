@@ -137,3 +137,12 @@ does not write `course.config.js` (except `templateVersion`) or `content/src/`, 
   az104.servcomtt.net).
 - Engine tests no longer assume the sample's settings: the branding check ignores the `legacyStorage` data in
   `window.COURSE`, and the v3 feature tests reset `quiz` and remove a course's `question-images.json` in their temp copies.
+
+## ms-template-v5
+
+- Chapter quiz: **Previous** and **Review answers** buttons. A question that was already answered (saved in
+  `quizPerAnswer`) shows its recorded answer and is never scored twice, also after a reload mid-review.
+- Lesson styles for `ul.topic-bullets`, `ol.topic-steps` and `figure.topic-example` / `.topic-example-label`
+  (the "Example" callouts that the AI-103/SC-200 lessons use).
+- `.gitignore` and the Pages leak guard also exclude `.tmp-pdf-extract/`, `qa-*.txt`, Office temp files
+  (`~$*`, `*[Autosaved]*`) and `Claude outputs/`.

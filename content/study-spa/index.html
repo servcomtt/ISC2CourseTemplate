@@ -6,7 +6,7 @@
 <!--@@BEGIN course@@-->
 <title>Example Certification Study Buddy</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
-<script>var COURSE = window.COURSE = {"slug":"example","name":"Example Certification","shortName":"Example+","examCode":"EX0-001","storagePrefix":"example","exam":{"maxQuestions":30,"minutes":45,"passPct":75,"scoring":"scaled","passScaled":700,"maxScaled":1000},"vocab":{"domain":"Skill area","domains":"Skill areas","objective":"Skill","objectives":"Skills"},"legacyStorage":[],"ai":{"topicArea":"IT concepts"},"templateVersion":"ms-template-v4","chapters":["ch1","ch2"]};</script>
+<script>var COURSE = window.COURSE = {"slug":"example","name":"Example Certification","shortName":"Example+","examCode":"EX0-001","storagePrefix":"example","exam":{"maxQuestions":30,"minutes":45,"passPct":75,"scoring":"scaled","passScaled":700,"maxScaled":1000},"vocab":{"domain":"Skill area","domains":"Skill areas","objective":"Skill","objectives":"Skills"},"legacyStorage":[],"ai":{"topicArea":"IT concepts"},"templateVersion":"ms-template-v5","chapters":["ch1","ch2"]};</script>
 <style id="course-theme">body.theme-dark, body.theme-contrast { --dtext-1: #0092b8; }</style>
 <!--@@END course@@-->
 <!-- CSP for hosts that cannot set headers (GitHub Pages). frame-ancestors is not supported in meta CSP.
@@ -512,6 +512,11 @@
   .topic-slide p { font-size: 14px; line-height: 1.85; color: var(--text); margin-bottom: 14px; }
   .topic-slide ul, .topic-slide ol { margin: 0 0 14px; padding-left: 22px; }
   .topic-slide li { font-size: 14px; line-height: 1.75; color: var(--text); margin-bottom: 6px; }
+  .topic-bullets, .topic-steps { margin: 8px 0 12px; padding-left: 24px; font-size: 14px; line-height: 1.65; color: var(--text); }
+  .topic-bullets li, .topic-steps li { margin-bottom: 6px; }
+  .topic-bullets li:last-child, .topic-steps li:last-child { margin-bottom: 0; }
+  .topic-example { margin: 10px 0 14px; padding: 10px 12px; background: rgba(0,120,212,0.06); border: 1px solid rgba(0,120,212,0.18); border-radius: 4px; }
+  .topic-example-label { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary); margin-bottom: 6px; }
   .topic-slide li ul { margin: 6px 0 4px; }
   .topic-slide li::marker { color: var(--primary-text); font-weight: 700; }
   .topic-fig { margin: 16px 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
@@ -5177,12 +5182,13 @@ function renderQuiz(ch) {
   const qs = quizzes[ch];
   const idx = state.quizIndex[ch] || 0;
   if (idx >= qs.length) {
-    container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--accent);font-weight:700;font-size:16px">Quiz complete! Great work!</div>';
+    container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--accent);font-weight:700;font-size:16px">Quiz complete! Great work!</div>'
+      + (qs.length ? '<div style="text-align:center"><button class="btn btn-outline" onclick="prevQuiz(\'' + ch + '\')">◀ Review answers</button></div>' : '');
     syncChapterQuizRemediation(ch);
     return;
   }
   const q = qs[idx];
-  const answered = state.quizAnswered[ch];
+  const answered = (state.quizAnswered[ch] !== null && state.quizAnswered[ch] !== undefined) ? state.quizAnswered[ch] : quizRecordedAnswer(ch, idx);
   container.innerHTML = `
     <div class="quiz-q">${q.q}</div>
     <div class="quiz-options">
@@ -5193,14 +5199,19 @@ function renderQuiz(ch) {
     </div>
     <div class="quiz-nav">
       <span style="font-size:13px;color:var(--text-muted)">Question ${idx+1} of ${qs.length}</span>
-      ${answered!==null?`<button class="btn btn-primary" onclick="nextQuiz('${ch}')">Next Question ▶</button>`:''}
+      <span>${idx>0?`<button class="btn btn-outline" onclick="prevQuiz('${ch}')">◀ Previous</button> `:''}${answered!==null?`<button class="btn btn-primary" onclick="nextQuiz('${ch}')">Next Question ▶</button>`:''}</span>
     </div>
   `;
 }
 function answerQuiz(ch, i) {
-  state.quizAnswered[ch] = i;
   const qs = quizzes[ch];
   const idx = state.quizIndex[ch] || 0;
+  if (quizRecordedAnswer(ch, idx) !== null) { // already scored: show it, do not count it again
+    state.quizAnswered[ch] = quizRecordedAnswer(ch, idx);
+    renderQuiz(ch);
+    return;
+  }
+  state.quizAnswered[ch] = i;
   if (!state.quizPerAnswer) state.quizPerAnswer = {};
   if (!state.quizPerAnswer[ch]) state.quizPerAnswer[ch] = {};
   state.quizPerAnswer[ch][idx] = i;
@@ -5227,9 +5238,21 @@ function answerQuiz(ch, i) {
   saveState();
   renderQuiz(ch);
 }
+// A question already answered (saved in quizPerAnswer) shows that answer again and is never scored twice.
+function quizRecordedAnswer(ch, idx) {
+  const per = state.quizPerAnswer && state.quizPerAnswer[ch];
+  return per && per[idx] !== undefined && per[idx] !== null ? per[idx] : null;
+}
 function nextQuiz(ch) {
   state.quizIndex[ch] = (state.quizIndex[ch] || 0) + 1;
-  state.quizAnswered[ch] = null;
+  state.quizAnswered[ch] = quizRecordedAnswer(ch, state.quizIndex[ch]);
+  saveState();
+  renderQuiz(ch);
+}
+function prevQuiz(ch) {
+  const idx = Math.max(0, (state.quizIndex[ch] || 0) - 1);
+  state.quizIndex[ch] = idx;
+  state.quizAnswered[ch] = quizRecordedAnswer(ch, idx);
   saveState();
   renderQuiz(ch);
 }
