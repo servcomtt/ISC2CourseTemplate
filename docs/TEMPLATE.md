@@ -128,3 +128,12 @@ Shapes are checked by `tests/content-integrity.test.js`, behaviour and markup by
 The sample course shows a range (domain 1.0), an `<h4>` and a `<blockquote>` paragraph plus a Python code sample with a
 walkthrough (ch2 topic 2), a `learnLabs` card, a rich DNS flashcard and one `numbersConfused` pair (ch1). `sync-template.js`
 does not write `course.config.js` (except `templateVersion`) or `content/src/`, so a course adds these itself.
+
+## ms-template-v4
+
+- Pages deploy writes a small redirect page at `content/study-spa/index.html`, so links to the old Study Buddy
+  address (`<site>/content/study-spa/index.html#...`) open the app at the site root, keeping the hash.
+- Pages deploy copies a course-owned `CNAME` from the repo root into the site (custom domains such as
+  az104.servcomtt.net).
+- Engine tests no longer assume the sample's settings: the branding check ignores the `legacyStorage` data in
+  `window.COURSE`, and the v3 feature tests reset `quiz` and remove a course's `question-images.json` in their temp copies.

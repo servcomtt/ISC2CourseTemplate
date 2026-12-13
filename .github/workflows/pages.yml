@@ -42,6 +42,12 @@ jobs:
           cp -r assets ../../dist/
           if [ -d quiz_images ]; then cp -r quiz_images/. ../../dist/quiz_images/; fi
           cp index.html ../../dist/404.html
+          cd ../..
+          # Old Study Buddy apps published the SPA at /content/study-spa/; keep those links working.
+          mkdir -p dist/content/study-spa
+          printf '%s\n' '<!doctype html><meta charset="utf-8"><title>Moved</title><meta http-equiv="refresh" content="0; url=../../">' '<script>location.replace("../../" + location.search + location.hash)</script>' '<p><a href="../../">This page has moved. Open the study app.</a></p>' > dist/content/study-spa/index.html
+          # Custom domain (course-owned CNAME at the repo root).
+          if [ -f CNAME ]; then cp CNAME dist/CNAME; fi
       - name: Leak guard (allowlist model)
         run: |
           test -f dist/quiz_data_full.js || { echo "dist/quiz_data_full.js missing"; exit 1; }

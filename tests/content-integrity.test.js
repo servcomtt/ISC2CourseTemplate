@@ -71,7 +71,8 @@ test('no leftover branding from other courses in shipped frontend files', () => 
   const files = ['index.html', 'labs.js', 'db-client.js', 'quiz_data.js', 'explanations.js'].map((f) => path.join(spa, f));
   files.push(path.join(root, 'db', 'seeds.sql'), path.join(root, 'index.html'));
   for (const f of files) {
-    const t = fs.readFileSync(f, 'utf8');
+    // A course's own legacyStorage pairs (window.COURSE in index.html) may name an old key such as 'dsb_settings'.
+    const t = fs.readFileSync(f, 'utf8').replace(/"legacyStorage":\[[^\]]*\]/g, '');
     for (const m of OTHER_COURSES) assert.ok(!t.toLowerCase().includes(m.toLowerCase()), `stale "${m}" in ${path.basename(f)}`);
   }
 });

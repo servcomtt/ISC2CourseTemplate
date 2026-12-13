@@ -215,6 +215,7 @@ const FOUR = `{ quiz: [0, 1, 2, 3].map((i) => ({ q: 'Q' + i + '?', opts: ['right
 
 test('build: chapter-quiz options are rebalanced by default, kept as authored with quiz.rebalanceOptions: false', (t) => {
   const on = tmpCourse(t);
+  fs.appendFileSync(path.join(on, 'course.config.js'), '\ndelete module.exports.quiz;\n'); // default, whatever the course sets
   withChapter(on, 'ch1', FOUR);
   assert.equal(build(on).status, 0);
   const qa = quizOf(on).ch1;
@@ -232,6 +233,7 @@ test('build: chapter-quiz options are rebalanced by default, kept as authored wi
 test('build: content/src/question-images.json fills question_images.js; quiz_data_full.js entries still merge in', (t) => {
   const dir = tmpCourse(t);
   const qi = path.join(dir, 'content', 'study-spa', 'question_images.js');
+  fs.rmSync(path.join(dir, 'content', 'src', 'question-images.json'), { force: true }); // a course may ship its own
   assert.equal(build(dir).status, 0);
   assert.match(fs.readFileSync(qi, 'utf8'), /^const QUESTION_IMAGES = \{\};/, 'no json: empty map as before');
   fs.writeFileSync(path.join(dir, 'content', 'src', 'question-images.json'), JSON.stringify({ _comment: 'ignored', 1002: ['q2_img0.png', 'quiz_images/q2_img1.png'], 1007: 'diagrams/q7.svg' }));
