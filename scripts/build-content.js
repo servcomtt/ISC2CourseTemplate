@@ -24,8 +24,22 @@ const course = require(path.join(root, 'course.config.js'));
 const chapters = meta.chapters.map((c) => {
   const f = path.join(src, c.id + '.js');
   const data = fs.existsSync(f) ? require(f) : {};
-  return Object.assign({ topics: [], scenarios: [], labs: [], flashcards: [], quiz: [], practice: [] }, c, data);
+  return Object.assign({ topics: [], scenarios: [], labs: [], flashcards: [], quiz: [], practice: [], knowledgeChecks: [], numbers: [] }, c, data);
 });
+// ms-template-v2 course vocabulary (course.config.js `vocab`): user-visible names for "Domain" and "Objective".
+const V = (() => {
+  const v = course.vocab || {};
+  const domain = v.domain || 'Domain', objective = v.objective || 'Objective';
+  const domains = v.domains || domain + 's', objectives = v.objectives || objective + 's';
+  return { domain, domains, objective, objectives, domainLc: domain.toLowerCase(), domainsLc: domains.toLowerCase(), objectiveLc: objective.toLowerCase(), objectivesLc: objectives.toLowerCase() };
+})();
+// ms-template-v2 exam scoring: 'percent' (default, back-compat) or 'scaled' (Microsoft: 1-1000, 700 to pass).
+function examPublic() {
+  const e = Object.assign({}, course.exam);
+  e.scoring = e.scoring === 'scaled' ? 'scaled' : 'percent';
+  if (e.scoring === 'scaled') { e.passScaled = e.passScaled || 700; e.maxScaled = e.maxScaled || 1000; }
+  return e;
+}
 // ---------- answer-position rebalance ----------
 // Authored sets sometimes put the correct answer in the same slot almost every time, which lets a learner pass by always
 // picking that letter. If one slot holds more than 40% of a set's single-answer items, move each correct option to a
@@ -139,7 +153,7 @@ const numWord = (n) => NUM_WORDS[n] || String(n);
 const objectiveCount = () => meta.domains.reduce((n, d) => n + d.objectives.length, 0);
 function domainsIntro() {
   const heaviest = meta.domains.slice().sort((a, b) => b.pct - a.pct)[0];
-  return `The ${esc(course.examCode)} exam covers ${numWord(meta.domains.length)} domains and ${objectiveCount()} objectives. Use the weightings to prioritise your study time — ${esc(heaviest.name)} is the heaviest.`;
+  return `The ${esc(course.examCode)} exam covers ${numWord(meta.domains.length)} ${esc(V.domainsLc)} and ${objectiveCount()} ${esc(V.objectivesLc)}. Use the weightings to prioritise your study time — ${esc(heaviest.name)} is the heaviest.`;
 }
 // Domain -> chapters whose lessons cover it; course.config.js can override the mapping derived from each chapter's domain.
 function domainChapters() {
@@ -157,6 +171,9 @@ function courseText() {
     acronymCount: acronyms.length,
     chapterCount: chapters.length,
     weightsSummary: meta.domains.map((d) => `${d.name} ${d.pct}%`).join(', '),
+    domainCount: meta.domains.length,
+    vocabDomain: V.domain, vocabDomains: V.domains, vocabDomainLc: V.domainLc, vocabDomainsLc: V.domainsLc,
+    vocabObjective: V.objective, vocabObjectives: V.objectives, vocabObjectiveLc: V.objectiveLc, vocabObjectivesLc: V.objectivesLc,
   };
 }
 // Public, non-secret course settings for the browser (window.COURSE). Never put keys or private paths here.
@@ -167,7 +184,9 @@ function coursePublic() {
     shortName: course.shortName,
     examCode: course.examCode,
     storagePrefix: course.storagePrefix || course.slug,
-    exam: course.exam,
+    exam: examPublic(),
+    vocab: { domain: V.domain, domains: V.domains, objective: V.objective, objectives: V.objectives },
+    legacyStorage: (course.legacyStorage || []).map((p) => ({ from: String(p.from), to: String(p.to) })),
     ai: { topicArea: (course.ai && course.ai.topicArea) || 'concepts' },
     templateVersion: course.templateVersion,
     chapters: chapters.map((c) => c.id),
@@ -230,7 +249,7 @@ function domainsHtml() {
         <div class="accordion-body">
           <div class="accordion-body-inner">
 ${d.objectives.map((o) => `            <div class="obj-block">
-              <div class="obj-num">Objective ${o.num}</div>
+              <div class="obj-num">${esc(V.objective)} ${o.num}</div>
               <div class="obj-title">${esc(o.title)}</div>
               <div class="obj-cols">
                 <ul>
@@ -243,14 +262,14 @@ ${o.bullets.map((b) => `                  <li>${esc(b)}</li>`).join('\n')}
       </div>`).join('\n');
   return `    <div id="page-domains" class="page">
       <div class="dashboard-hero">
-        <h2>Exam Domains &amp; Weightings</h2>
+        <h2>Exam ${esc(V.domains)} &amp; Weightings</h2>
         <p>${domainsIntro()}</p>
       </div>
       <div class="card" style="margin-bottom:20px">
-        <h3><span class="icon">🎯</span> Domain Weightings</h3>
+        <h3><span class="icon">🎯</span> ${esc(V.domain)} Weightings</h3>
 ${rows}
       </div>
-      <div class="section-title">Exam Objectives — Click Any Domain to Expand</div>
+      <div class="section-title">Exam ${esc(V.objectives)} — Click Any ${esc(V.domain)} to Expand</div>
 ${acc}
       <div class="card">
         <h3><span class="icon">📋</span> Exam Details</h3>
@@ -264,16 +283,65 @@ ${meta.examDetails.map((x) => `          <li>${esc(x)}</li>`).join('\n')}
 ${meta.examTips.map((x) => `          <li>${esc(x)}</li>`).join('\n')}
         </ul>
       </div>
+${allNumbersHtml()}
     </div>
 `;
+}
+
+// ---------- HTML: Numbers to know (chapter `numbers`, ms-template-v2) ----------
+const safeUrl = (u) => (/^https:\/\//i.test(String(u || '')) ? String(u) : '');
+function numbersRowsHtml(list, withChapter) {
+  return list.map(({ n, c }) => `            <tr>
+${withChapter ? `              <td>${esc(c.title)}</td>\n` : ''}              <td><strong>${esc(n.concept)}</strong></td>
+              <td>${esc(n.value)}</td>
+              <td>${esc(n.meaning)}${n.caveat ? `<span class="num-caveat">Caveat: ${esc(n.caveat)}</span>` : ''}</td>
+              <td>${esc(n.exam)}</td>
+              <td>${safeUrl(n.source) ? `<a href="${esc(safeUrl(n.source)).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">Source</a>` : ''}</td>
+            </tr>`).join('\n');
+}
+function numbersTableHtml(list, withChapter) {
+  return `        <div class="numbers-wrap">
+          <table class="numbers-table">
+            <thead><tr>${withChapter ? '<th scope="col">Chapter</th>' : ''}<th scope="col">Concept</th><th scope="col">Value</th><th scope="col">What it means</th><th scope="col">Why it matters on the exam</th><th scope="col">Source</th></tr></thead>
+            <tbody>
+${numbersRowsHtml(list, withChapter)}
+            </tbody>
+          </table>
+        </div>`;
+}
+function chapterNumbersHtml(c) {
+  if (!c.numbers.length) return '';
+  return `      <div class="card numbers-card" id="numbers-${c.id}">
+        <h3><span class="icon">🔢</span> Numbers to know</h3>
+${numbersTableHtml(c.numbers.map((n) => ({ n, c })), false)}
+      </div>
+`;
+}
+function allNumbersHtml() {
+  const list = chapters.flatMap((c) => c.numbers.map((n) => ({ n, c })));
+  if (!list.length) return '';
+  return `      <div class="card numbers-card" id="numbers-all">
+        <h3><span class="icon">🔢</span> Numbers to know — all chapters</h3>
+${numbersTableHtml(list, true)}
+      </div>`;
+}
+// Knowledge checks: one array of items per topic (index matches the chapter's topics). Chapters without any are left out.
+function knowledgeChecksJs() {
+  const out = {};
+  chapters.forEach((c) => {
+    const kc = c.knowledgeChecks || [];
+    if (!kc.some((x) => Array.isArray(x) && x.length)) return;
+    out[c.id] = c.topics.map((_, i) => (Array.isArray(kc[i]) ? kc[i] : []).map((it) => ({ q: it.q, opts: it.opts, ans: it.ans, explain: it.explain })));
+  });
+  return `const KNOWLEDGE_CHECKS = ${json(out)};`;
 }
 
 // ---------- HTML: chapter pages ----------
 // An overview chapter with no objectives of its own lists every domain instead.
 function objectivesListHtml(c) {
-  if (c.objectives.length) return c.objectives.map((o) => `          <li><strong>Objective ${o.num}</strong> — ${esc(o.title)}</li>`).join('\n');
-  return meta.domains.map((d) => `          <li><strong>Domain ${d.id}</strong> — ${esc(d.name)} (${d.pct}%)</li>`).join('\n')
-    + `\n          <li class="sub">This chapter introduces all ${meta.domains.length} domains at a high level</li>`;
+  if (c.objectives.length) return c.objectives.map((o) => `          <li><strong>${esc(V.objective)} ${o.num}</strong> — ${esc(o.title)}</li>`).join('\n');
+  return meta.domains.map((d) => `          <li><strong>${esc(V.domain)} ${d.id}</strong> — ${esc(d.name)} (${d.pct}%)</li>`).join('\n')
+    + `\n          <li class="sub">This chapter introduces all ${meta.domains.length} ${esc(V.domainsLc)} at a high level</li>`;
 }
 const BADGE = {
   'click-match': ['badge-drag', 'Click &amp; Match'],
@@ -302,7 +370,7 @@ function chapterHtml(c, i) {
         <p>${esc(c.hero)}</p>
       </div>
       <div class="card">
-        <h3><span class="icon">🎯</span> Exam Objectives Covered</h3>
+        <h3><span class="icon">🎯</span> Exam ${esc(V.objectives)} Covered</h3>
         <ul class="topic-list">
 ${objectivesListHtml(c)}
         </ul>
@@ -325,7 +393,7 @@ ${objectivesListHtml(c)}
           <button class="btn btn-primary" id="tp-next-${c.id}" onclick="nextTopic('${c.id}')">Next Topic ▶</button>
         </div>
       </div>
-      <div class="card">
+${chapterNumbersHtml(c)}      <div class="card">
         <h3><span class="icon">🏋️</span> Training Scenarios</h3>
         <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Click any scenario to reveal the answer.</p>
         <div class="scenarios-list">
@@ -373,7 +441,7 @@ ${labs}
 function titlesJs() {
   const ch = chapters.map((c, i) => `  ${c.id}: ${JSON.stringify(`Ch ${i + 1}: ${c.title}`)}`).join(',\n');
   return `const chapterTitles = {
-  dashboard: 'Dashboard', domains: 'Exam Domains', acronyms: 'Acronym Flashcards', terminology: 'Terminology', practiceQuiz: 'Practice Quiz',
+  dashboard: 'Dashboard', domains: ${JSON.stringify('Exam ' + V.domains)}, acronyms: 'Acronym Flashcards', terminology: 'Terminology', practiceQuiz: 'Practice Quiz',
 ${ch},
   'admin-qbank-dashboard': 'Question Bank', 'admin-qbank-import': 'Import Questions',
   'admin-qbank-review': 'Review Studio', 'admin-qbank-drafts': 'Draft Queue',
@@ -483,6 +551,7 @@ function main() {
   h = splice(h, 'flashcards', `const flashcards = ${byChapter((c) => json(c.flashcards))};`, false);
   h = splice(h, 'quizzes', `const quizzes = ${byChapter((c) => json(c.quiz))};`, false);
   h = splice(h, 'termGroups', `const termGroups = ${json(termGroups)};`, false);
+  h = splice(h, 'KNOWLEDGE_CHECKS', knowledgeChecksJs(), false);
   h = splice(h, 'TOPICS', `const TOPICS = ${byChapter((c) => json(c.topics))};`, false);
   h = splice(h, 'CH_TOPIC_COUNTS', `const CH_TOPIC_COUNTS = { ${chapters.map((c) => `${c.id}:${c.topics.length}`).join(', ')} };`, false);
   h = splice(h, 'PQ_TOPICS', `const PQ_TOPICS = ${JSON.stringify(meta.domains.map((d) => d.name))};`, false);

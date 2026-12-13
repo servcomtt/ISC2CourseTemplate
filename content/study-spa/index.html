@@ -6,7 +6,7 @@
 <!--@@BEGIN course@@-->
 <title>Example Certification Study Buddy</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
-<script>var COURSE = window.COURSE = {"slug":"example","name":"Example Certification","shortName":"Example+","examCode":"EX0-001","storagePrefix":"example","exam":{"maxQuestions":30,"minutes":45,"passPct":75},"ai":{"topicArea":"IT concepts"},"templateVersion":"ms-template-v1","chapters":["ch1","ch2"]};</script>
+<script>var COURSE = window.COURSE = {"slug":"example","name":"Example Certification","shortName":"Example+","examCode":"EX0-001","storagePrefix":"example","exam":{"maxQuestions":30,"minutes":45,"passPct":75,"scoring":"scaled","passScaled":700,"maxScaled":1000},"vocab":{"domain":"Skill area","domains":"Skill areas","objective":"Skill","objectives":"Skills"},"legacyStorage":[],"ai":{"topicArea":"IT concepts"},"templateVersion":"ms-template-v2","chapters":["ch1","ch2"]};</script>
 <style id="course-theme">body.theme-dark, body.theme-contrast { --dtext-1: #0092b8; }</style>
 <!--@@END course@@-->
 <!-- CSP for hosts that cannot set headers (GitHub Pages). frame-ancestors is not supported in meta CSP.
@@ -526,6 +526,33 @@
   .topic-fig .t.e { text-anchor: end; }
   .topic-keybox { background: rgba(26,115,232,0.06); border-left: 4px solid var(--primary); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; font-size: 13px; line-height: 1.75; }
   .topic-keybox strong { display: block; margin-bottom: 4px; color: var(--primary-text); }
+  /* ms-template-v2: knowledge checks, Microsoft Learn links, Numbers to know */
+  .kc-block { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 18px 0 6px; }
+  .kc-block h4 { font-size: 14px; font-weight: 800; margin: 0 0 10px; }
+  .kc-item { margin: 0 0 14px; }
+  .kc-item:last-child { margin-bottom: 0; }
+  .kc-q { font-size: 13px; font-weight: 600; line-height: 1.6; margin: 0 0 8px; }
+  .kc-opts { display: flex; flex-direction: column; gap: 6px; }
+  .kc-opt { text-align: left; font: inherit; font-size: 13px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-bg); color: var(--text); cursor: pointer; }
+  .kc-opt:focus-visible, .kc-check:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .kc-opt[aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+  .kc-opt.kc-right { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .kc-opt.kc-wrong { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+  .kc-check { margin-top: 8px; font-size: 13px; padding: 6px 14px; }
+  .kc-feedback { font-size: 13px; line-height: 1.6; margin-top: 8px; }
+  .kc-feedback .kc-verdict-right { color: var(--accent-text); font-weight: 700; }
+  .kc-feedback .kc-verdict-wrong { color: var(--danger-text); font-weight: 700; }
+  .learn-links { margin: 14px 0 4px; font-size: 13px; }
+  .learn-links h4 { font-size: 13px; font-weight: 700; margin: 0 0 6px; }
+  .learn-links ul { margin: 0; padding-left: 20px; }
+  .learn-links a { color: var(--primary-text); }
+  .numbers-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .numbers-table th, .numbers-table td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  .numbers-table th { font-weight: 700; }
+  .numbers-table .num-caveat { display: block; font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .numbers-table a { color: var(--primary-text); }
+  .numbers-wrap { overflow-x: auto; }
+  .pq-scoring-note { font-size: 13px; line-height: 1.6; border-left: 4px solid var(--primary); padding: 10px 14px; margin: 0 0 20px; }
   .topic-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); }
   .topic-table th { background: var(--primary); color: #fff; padding: 9px 14px; text-align: left; font-weight: 700; }
   .topic-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
@@ -1644,7 +1671,7 @@
       <span class="ch-num">⌂</span> Dashboard
     </a>
     <a href="#" onclick="showPage('domains', this); return false;">
-      <span class="ch-num">◎</span> Exam Domains
+      <span class="ch-num">◎</span> Exam <span data-course="vocabDomains">Skill areas</span>
     </a>
     <div class="nav-section">Chapters</div>
 
@@ -1856,10 +1883,10 @@
       <div id="pq-setup-screen">
         <div class="dashboard-hero" style="margin-bottom:18px">
           <h2>Practice Quiz</h2>
-          <p>Scenario-style practice questions aligned to the <span data-course="examCode">EX0-001</span> domains. Choose your domains, set the count, and start quizzing.</p>
+          <p>Scenario-style practice questions aligned to the <span data-course="examCode">EX0-001</span> <span data-course="vocabDomainsLc">skill areas</span>. Choose your <span data-course="vocabDomainsLc">skill areas</span>, set the count, and start quizzing.</p>
           <div class="exam-meta">
             <div><div class="label">Questions</div><div class="value" id="pq-hero-total">0</div></div>
-            <div><div class="label">Domains</div><div class="value">4</div></div>
+            <div><div class="label"><span data-course="vocabDomains">Skill areas</span></div><div class="value"><span data-course="domainCount">2</span></div></div>
             <div><div class="label">Multi-Answer</div><div class="value" id="pq-hero-multi">0</div></div>
           </div>
         </div>
@@ -1923,8 +1950,8 @@
                 </div>
               </div>
               <div style="margin-top:16px">
-                <div style="font-size:13px;font-weight:600;margin-bottom:4px">Questions per domain <span style="font-weight:400;color:var(--text-muted)">(optional)</span></div>
-                <p style="font-size:12px;color:var(--text-muted);margin:0 0 8px">Enter a count for any domain to build the quiz from those counts instead of the total above. Leave all blank to use the total.</p>
+                <div style="font-size:13px;font-weight:600;margin-bottom:4px">Questions per <span data-course="vocabDomainLc">skill area</span> <span style="font-weight:400;color:var(--text-muted)">(optional)</span></div>
+                <p style="font-size:12px;color:var(--text-muted);margin:0 0 8px">Enter a count for any <span data-course="vocabDomainLc">skill area</span> to build the quiz from those counts instead of the total above. Leave all blank to use the total.</p>
                 <div id="pq-domain-counts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px"></div>
               </div>
               <div style="margin-top:16px">
@@ -1954,7 +1981,7 @@
                   <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Real exam is pass/fail</div>
                 </div>
               </div>
-              <p style="font-size:12px;color:var(--text-muted);margin-top:12px">Questions are sampled across all <span data-course="examCode">EX0-001</span> domains using the official weights (<span data-course="weightsSummary">Networking Basics 45%, Security Basics 55%</span>). Unanswered questions count as incorrect. No feedback is shown during the exam. Full explanations are available in the review at the end.</p>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:12px">Questions are sampled across all <span data-course="examCode">EX0-001</span> <span data-course="vocabDomainsLc">skill areas</span> using the official weights (<span data-course="weightsSummary">Networking Basics 45%, Security Basics 55%</span>). Unanswered questions count as incorrect. No feedback is shown during the exam. Full explanations are available in the review at the end.</p>
             </div>
           </div>
 
@@ -2019,6 +2046,7 @@
           <p id="pq-results-summary"></p>
           <div class="exam-meta" id="pq-results-meta"></div>
         </div>
+        <p class="pq-scoring-note" id="pq-results-scoring-note" hidden></p>
         <div class="pq-score-row" id="pq-score-boxes"></div>
         <div class="two-col" style="margin-bottom:20px">
           <div class="card">
@@ -2048,7 +2076,7 @@
     <div id="page-terminology" class="page">
       <div class="dashboard-hero">
         <h2>Terminology Reference</h2>
-        <p>Plain-language definitions for every key term across all 4 exam domains. Click a domain to expand, or search for any term.</p>
+        <p>Plain-language definitions for every key term across all <span data-course="domainCount">2</span> exam <span data-course="vocabDomainsLc">skill areas</span>. Click a <span data-course="vocabDomainLc">skill area</span> to expand, or search for any term.</p>
       </div>
       <div class="term-search-wrap">
         <span class="term-search-icon">🔍</span>
@@ -2168,11 +2196,11 @@
 <!--@@BEGIN domains@@-->
     <div id="page-domains" class="page">
       <div class="dashboard-hero">
-        <h2>Exam Domains &amp; Weightings</h2>
-        <p>The EX0-001 exam covers two domains and 4 objectives. Use the weightings to prioritise your study time — Security Basics is the heaviest.</p>
+        <h2>Exam Skill areas &amp; Weightings</h2>
+        <p>The EX0-001 exam covers two skill areas and 4 skills. Use the weightings to prioritise your study time — Security Basics is the heaviest.</p>
       </div>
       <div class="card" style="margin-bottom:20px">
-        <h3><span class="icon">🎯</span> Domain Weightings</h3>
+        <h3><span class="icon">🎯</span> Skill area Weightings</h3>
         <div class="domain-row">
           <div class="domain-name">1.0 Networking Basics</div>
           <div class="domain-bar-wrap"><div class="domain-bar" style="width:45%;background:#0092b8"></div></div>
@@ -2184,7 +2212,7 @@
           <div class="domain-pct" style="color:#7b2d8e">55%</div>
         </div>
       </div>
-      <div class="section-title">Exam Objectives — Click Any Domain to Expand</div>
+      <div class="section-title">Exam Skills — Click Any Skill area to Expand</div>
       <div class="accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
           <div class="acc-left">
@@ -2197,7 +2225,7 @@
         <div class="accordion-body">
           <div class="accordion-body-inner">
             <div class="obj-block">
-              <div class="obj-num">Objective 1.1</div>
+              <div class="obj-num">Skill 1.1</div>
               <div class="obj-title">Explain how data moves across a network.</div>
               <div class="obj-cols">
                 <ul>
@@ -2207,7 +2235,7 @@
               </div>
             </div>
             <div class="obj-block">
-              <div class="obj-num">Objective 1.2</div>
+              <div class="obj-num">Skill 1.2</div>
               <div class="obj-title">Given a scenario, choose the right network service or port.</div>
               <div class="obj-cols">
                 <ul>
@@ -2231,7 +2259,7 @@
         <div class="accordion-body">
           <div class="accordion-body-inner">
             <div class="obj-block">
-              <div class="obj-num">Objective 2.1</div>
+              <div class="obj-num">Skill 2.1</div>
               <div class="obj-title">Summarize core security principles.</div>
               <div class="obj-cols">
                 <ul>
@@ -2241,7 +2269,7 @@
               </div>
             </div>
             <div class="obj-block">
-              <div class="obj-num">Objective 2.2</div>
+              <div class="obj-num">Skill 2.2</div>
               <div class="obj-title">Given a scenario, apply basic security controls.</div>
               <div class="obj-cols">
                 <ul>
@@ -2268,6 +2296,32 @@
           <li>Flag performance-based questions and return to them if you are short on time</li>
         </ul>
       </div>
+      <div class="card numbers-card" id="numbers-all">
+        <h3><span class="icon">🔢</span> Numbers to know — all chapters</h3>
+        <div class="numbers-wrap">
+          <table class="numbers-table">
+            <thead><tr><th scope="col">Chapter</th><th scope="col">Concept</th><th scope="col">Value</th><th scope="col">What it means</th><th scope="col">Why it matters on the exam</th><th scope="col">Source</th></tr></thead>
+            <tbody>
+            <tr>
+              <td>How Networks Move Data</td>
+              <td><strong>DNS port</strong></td>
+              <td>53</td>
+              <td>DNS queries use port 53 (UDP for most lookups, TCP for large replies and zone transfers).</td>
+              <td>A firewall rule that blocks port 53 breaks name resolution while IP connectivity still works.</td>
+              <td><a href="https://www.rfc-editor.org/rfc/rfc1035" target="_blank" rel="noopener noreferrer">Source</a></td>
+            </tr>
+            <tr>
+              <td>How Networks Move Data</td>
+              <td><strong>IPv4 address length</strong></td>
+              <td>32 bits</td>
+              <td>An IPv4 address is 32 bits, written as four 8-bit octets (0-255).<span class="num-caveat">Caveat: Some addresses in each subnet are reserved (network and broadcast), and cloud providers often reserve more.</span></td>
+              <td>A /24 prefix leaves 8 bits for hosts: 256 addresses.</td>
+              <td><a href="https://www.rfc-editor.org/rfc/rfc791" target="_blank" rel="noopener noreferrer">Source</a></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
 <!--@@END domains@@-->
@@ -2280,10 +2334,10 @@
         <p>Follow a packet from one computer to another and learn the services that make it work.</p>
       </div>
       <div class="card">
-        <h3><span class="icon">🎯</span> Exam Objectives Covered</h3>
+        <h3><span class="icon">🎯</span> Exam Skills Covered</h3>
         <ul class="topic-list">
-          <li><strong>Objective 1.1</strong> — Explain how data moves across a network.</li>
-          <li><strong>Objective 1.2</strong> — Given a scenario, choose the right network service or port.</li>
+          <li><strong>Skill 1.1</strong> — Explain how data moves across a network.</li>
+          <li><strong>Skill 1.2</strong> — Given a scenario, choose the right network service or port.</li>
         </ul>
       </div>
       <div class="card">
@@ -2302,6 +2356,30 @@
         <div class="topic-nav-bar">
           <button class="btn btn-outline" id="tp-prev-ch1" onclick="prevTopic('ch1')" disabled>← Previous</button>
           <button class="btn btn-primary" id="tp-next-ch1" onclick="nextTopic('ch1')">Next Topic ▶</button>
+        </div>
+      </div>
+      <div class="card numbers-card" id="numbers-ch1">
+        <h3><span class="icon">🔢</span> Numbers to know</h3>
+        <div class="numbers-wrap">
+          <table class="numbers-table">
+            <thead><tr><th scope="col">Concept</th><th scope="col">Value</th><th scope="col">What it means</th><th scope="col">Why it matters on the exam</th><th scope="col">Source</th></tr></thead>
+            <tbody>
+            <tr>
+              <td><strong>DNS port</strong></td>
+              <td>53</td>
+              <td>DNS queries use port 53 (UDP for most lookups, TCP for large replies and zone transfers).</td>
+              <td>A firewall rule that blocks port 53 breaks name resolution while IP connectivity still works.</td>
+              <td><a href="https://www.rfc-editor.org/rfc/rfc1035" target="_blank" rel="noopener noreferrer">Source</a></td>
+            </tr>
+            <tr>
+              <td><strong>IPv4 address length</strong></td>
+              <td>32 bits</td>
+              <td>An IPv4 address is 32 bits, written as four 8-bit octets (0-255).<span class="num-caveat">Caveat: Some addresses in each subnet are reserved (network and broadcast), and cloud providers often reserve more.</span></td>
+              <td>A /24 prefix leaves 8 bits for hosts: 256 addresses.</td>
+              <td><a href="https://www.rfc-editor.org/rfc/rfc791" target="_blank" rel="noopener noreferrer">Source</a></td>
+            </tr>
+            </tbody>
+          </table>
         </div>
       </div>
       <div class="card">
@@ -2364,10 +2442,10 @@
         <p>Learn the principles behind every security control and apply the most common ones.</p>
       </div>
       <div class="card">
-        <h3><span class="icon">🎯</span> Exam Objectives Covered</h3>
+        <h3><span class="icon">🎯</span> Exam Skills Covered</h3>
         <ul class="topic-list">
-          <li><strong>Objective 2.1</strong> — Summarize core security principles.</li>
-          <li><strong>Objective 2.2</strong> — Given a scenario, apply basic security controls.</li>
+          <li><strong>Skill 2.1</strong> — Summarize core security principles.</li>
+          <li><strong>Skill 2.2</strong> — Given a scenario, apply basic security controls.</li>
         </ul>
       </div>
       <div class="card">
@@ -2747,7 +2825,7 @@ const acronymQuiz = [
 // ===== DATA =====
 /*@@BEGIN chapterTitles@@*/
 const chapterTitles = {
-  dashboard: 'Dashboard', domains: 'Exam Domains', acronyms: 'Acronym Flashcards', terminology: 'Terminology', practiceQuiz: 'Practice Quiz',
+  dashboard: 'Dashboard', domains: "Exam Skill areas", acronyms: 'Acronym Flashcards', terminology: 'Terminology', practiceQuiz: 'Practice Quiz',
   ch1: "Ch 1: How Networks Move Data",
   ch2: "Ch 2: Security Fundamentals",
   'admin-qbank-dashboard': 'Question Bank', 'admin-qbank-import': 'Import Questions',
@@ -2853,6 +2931,53 @@ const quizzes = {
 ]
 };
 /*@@END quizzes@@*/
+
+/* MS-V2-LOGIC-BEGIN (pure helpers, no DOM; sliced out and tested by tests/ms-v2-features.test.js) */
+/** Copy saved progress from older localStorage keys once. pairs: [{ from: 'oldKey', to: 'suffix' }] -> `${prefix}_${suffix}`.
+ *  A pair is copied only when the new key is absent and the old key exists. The old key is never deleted.
+ *  `${prefix}_migrated` = '1' marks the run so it happens once. Returns the list of new keys written. */
+function sbMigrateLegacyStorage(storage, prefix, pairs) {
+  const written = [];
+  if (!storage || !prefix || !Array.isArray(pairs) || !pairs.length) return written;
+  const flag = prefix + '_migrated';
+  if (storage.getItem(flag) === '1') return written;
+  pairs.forEach((p) => {
+    if (!p || typeof p.from !== 'string' || !p.from || typeof p.to !== 'string' || !p.to) return;
+    const to = prefix + '_' + p.to;
+    if (to === p.from) return;
+    if (storage.getItem(to) !== null) return;
+    const old = storage.getItem(p.from);
+    if (old === null) return;
+    storage.setItem(to, old);
+    written.push(to);
+  });
+  storage.setItem(flag, '1');
+  return written;
+}
+/** Knowledge-check key: 'B' or ['A','C'] -> sorted array of letters. */
+function kcKey(ans) { return (Array.isArray(ans) ? ans : [ans]).map(String).sort(); }
+/** True when the picked letters are exactly the key (order does not matter). */
+function kcGrade(ans, picked) {
+  const k = kcKey(ans), p = (Array.isArray(picked) ? picked : [picked]).map(String).sort();
+  return k.length === p.length && k.every((x, i) => x === p[i]);
+}
+/** Course vocabulary for user-visible labels (course.config.js `vocab`). */
+function sbVocab(v) {
+  v = v || {};
+  const domain = v.domain || 'Domain', objective = v.objective || 'Objective';
+  const domains = v.domains || domain + 's', objectives = v.objectives || objective + 's';
+  return { domain, domains, objective, objectives, domainLc: domain.toLowerCase(), domainsLc: domains.toLowerCase(), objectiveLc: objective.toLowerCase(), objectivesLc: objectives.toLowerCase() };
+}
+/** Exam scoring settings (course.config.js `exam.scoring`): 'percent' (default) or 'scaled' (Microsoft 1-1000, 700 to pass). */
+function sbScoring(exam) {
+  exam = exam || {};
+  const scaled = exam.scoring === 'scaled';
+  return { scaled, passScaled: scaled ? (exam.passScaled || 700) : null, maxScaled: scaled ? (exam.maxScaled || 1000) : null, passPct: exam.passPct };
+}
+/* MS-V2-LOGIC-END */
+const VOCAB = sbVocab(COURSE.vocab);
+const SCORING = sbScoring(COURSE.exam);
+try { sbMigrateLegacyStorage(window.localStorage, COURSE.storagePrefix, COURSE.legacyStorage); } catch (e) { /* storage unavailable: nothing to carry over */ }
 
 // ===== STATE =====
 let state = JSON.parse(localStorage.getItem(COURSE.storagePrefix + '_state') || '{}');
@@ -4473,9 +4598,155 @@ function renderTopics(ch) {
       <div class="topic-title">${t.title}</div>
       ${t.paragraphs.map(p => /^\s*<(ul|ol|figure|table)\b/i.test(p) ? p : `<p>${p}</p>`).join('')}
       ${t.keypoint ? `<div class="topic-keybox"><strong>Key Point:</strong> ${t.keypoint}</div>` : ''}
+      ${learnLinksHtml(t.learnLinks)}
+      ${kcBlockHtml(ch, i)}
     </div>`).join('');
   container.dataset.rendered = ch;
 }
+
+// ===== READ ON MICROSOFT LEARN (topic.learnLinks) =====
+function sbEscHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function learnLinksHtml(links) {
+  const ok = (links || []).filter((l) => l && /^https:\/\//i.test(String(l.url || '')));
+  if (!ok.length) return '';
+  return `<div class="learn-links"><h4>📘 Read on Microsoft Learn</h4><ul>${ok.map((l) => `<li><a href="${sbEscHtml(l.url)}" target="_blank" rel="noopener noreferrer">${sbEscHtml(l.title || l.url)}</a></li>`).join('')}</ul></div>`;
+}
+
+// ===== CHECK YOUR UNDERSTANDING (chapter knowledgeChecks, one list per topic) =====
+function kcItems(ch, ti) { return (typeof KNOWLEDGE_CHECKS !== 'undefined' && KNOWLEDGE_CHECKS[ch] && KNOWLEDGE_CHECKS[ch][ti]) || []; }
+function kcBlockHtml(ch, ti) {
+  const items = kcItems(ch, ti);
+  if (!items.length) return '';
+  const hid = `kc-h-${ch}-${ti}`;
+  return `<section class="kc-block" aria-labelledby="${hid}"><h4 id="${hid}">✅ Check your understanding</h4>${items.map((it, qi) => {
+    const multi = kcKey(it.ans).length > 1;
+    const id = `kc-${ch}-${ti}-${qi}`;
+    return `<div class="kc-item" id="${id}" data-multi="${multi ? 1 : 0}" role="group" aria-labelledby="${id}-q">
+      <p class="kc-q" id="${id}-q">${sbEscHtml(it.q)}${multi ? ` <span style="font-weight:400;color:var(--text-muted)">(choose ${kcKey(it.ans).length})</span>` : ''}</p>
+      <div class="kc-opts">${it.opts.map(([L, txt]) => `<button type="button" class="kc-opt" data-letter="${sbEscHtml(L)}" aria-pressed="false" onclick="kcPick('${ch}',${ti},${qi},this)"><strong>${sbEscHtml(L)}.</strong> ${sbEscHtml(txt)}</button>`).join('')}</div>
+      ${multi ? `<button type="button" class="btn btn-outline kc-check" onclick="kcCheck('${ch}',${ti},${qi})">Check answer</button>` : ''}
+      <div class="kc-feedback" id="${id}-fb" role="status" aria-live="polite"></div>
+    </div>`;
+  }).join('')}</section>`;
+}
+function kcPick(ch, ti, qi, btn) {
+  const box = document.getElementById(`kc-${ch}-${ti}-${qi}`);
+  if (!box || box.dataset.done === '1') return;
+  if (box.dataset.multi === '1') { btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return; }
+  box.querySelectorAll('.kc-opt').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+  kcCheck(ch, ti, qi);
+}
+function kcCheck(ch, ti, qi) {
+  const it = kcItems(ch, ti)[qi];
+  const box = document.getElementById(`kc-${ch}-${ti}-${qi}`);
+  if (!it || !box) return;
+  const btns = [...box.querySelectorAll('.kc-opt')];
+  const picked = btns.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.letter);
+  const fb = document.getElementById(`kc-${ch}-${ti}-${qi}-fb`);
+  if (!picked.length) { fb.textContent = 'Choose an answer first.'; return; }
+  const key = kcKey(it.ans);
+  const right = kcGrade(it.ans, picked);
+  box.dataset.done = '1';
+  btns.forEach((b) => {
+    if (key.includes(b.dataset.letter)) b.classList.add('kc-right');
+    else if (picked.includes(b.dataset.letter)) b.classList.add('kc-wrong');
+    b.setAttribute('aria-disabled', 'true');
+  });
+  const chk = box.querySelector('.kc-check'); if (chk) chk.disabled = true;
+  fb.innerHTML = `<span class="${right ? 'kc-verdict-right' : 'kc-verdict-wrong'}">${right ? '✓ Correct.' : '✗ Not quite. The answer is ' + key.join(', ') + '.'}</span> ${sbEscHtml(it.explain || '')} <button type="button" class="btn btn-outline kc-check" onclick="kcReset('${ch}',${ti},${qi})">Try again</button>`;
+}
+function kcReset(ch, ti, qi) {
+  const box = document.getElementById(`kc-${ch}-${ti}-${qi}`);
+  if (!box) return;
+  box.dataset.done = '';
+  box.querySelectorAll('.kc-opt').forEach((b) => { b.classList.remove('kc-right', 'kc-wrong'); b.setAttribute('aria-pressed', 'false'); b.removeAttribute('aria-disabled'); });
+  const chk = box.querySelector('.kc-check'); if (chk) chk.disabled = false;
+  document.getElementById(`kc-${ch}-${ti}-${qi}-fb`).textContent = '';
+  const first = box.querySelector('.kc-opt'); if (first) first.focus();
+}
+
+/*@@BEGIN KNOWLEDGE_CHECKS@@*/
+const KNOWLEDGE_CHECKS = {
+  "ch1": [
+    [
+      {
+        "q": "Which layer of the TCP/IP model adds source and destination IP addresses?",
+        "opts": [
+          [
+            "A",
+            "Application"
+          ],
+          [
+            "B",
+            "Internet"
+          ],
+          [
+            "C",
+            "Transport"
+          ],
+          [
+            "D",
+            "Link"
+          ]
+        ],
+        "ans": "B",
+        "explain": "The internet layer (IP) adds the addresses; the transport layer adds port numbers."
+      },
+      {
+        "q": "Which two protocols work at the transport layer? (Choose two.)",
+        "opts": [
+          [
+            "A",
+            "TCP"
+          ],
+          [
+            "B",
+            "IP"
+          ],
+          [
+            "C",
+            "UDP"
+          ],
+          [
+            "D",
+            "DNS"
+          ]
+        ],
+        "ans": [
+          "A",
+          "C"
+        ],
+        "explain": "TCP and UDP are the transport protocols. IP is the internet layer and DNS is an application-layer service."
+      }
+    ],
+    [
+      {
+        "q": "A host must reach a server on another network. Where does it send the packet first?",
+        "opts": [
+          [
+            "A",
+            "The DNS server"
+          ],
+          [
+            "B",
+            "Every host on the subnet"
+          ],
+          [
+            "C",
+            "The default gateway"
+          ],
+          [
+            "D",
+            "The DHCP server"
+          ]
+        ],
+        "ans": "C",
+        "explain": "Traffic for other networks goes to the default gateway, which routes it onward."
+      }
+    ]
+  ]
+};
+/*@@END KNOWLEDGE_CHECKS@@*/
 
 /*@@BEGIN TOPICS@@*/
 const TOPICS = {
@@ -4495,7 +4766,17 @@ const TOPICS = {
       "An <strong>IPv4 address</strong> such as 192.168.1.20 identifies a host. The <strong>subnet mask</strong> (for example 255.255.255.0, or /24) says which part of the address is the network and which part is the host.",
       "Traffic for another network goes to the <strong>default gateway</strong>, usually a router. <strong>DNS</strong> (Domain Name System) turns names such as example.com into IP addresses."
     ],
-    "keypoint": "Same network: deliver directly. Different network: send it to the default gateway."
+    "keypoint": "Same network: deliver directly. Different network: send it to the default gateway.",
+    "learnLinks": [
+      {
+        "title": "Azure Virtual Network overview",
+        "url": "https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview"
+      },
+      {
+        "title": "Name resolution for resources in Azure virtual networks",
+        "url": "https://learn.microsoft.com/azure/virtual-network/virtual-networks-name-resolution-for-vms-and-role-instances"
+      }
+    ]
   }
 ],
   ch2: [
@@ -5400,7 +5681,7 @@ function pqSetSource(src) {
   pqUpdateMaxLabel();
 }
 function pqResetHistory() {
-  if (!confirm('Clear which questions you have seen and got wrong? Your domain scores are kept.')) return;
+  if (!confirm('Clear which questions you have seen and got wrong? Your ' + VOCAB.domainLc + ' scores are kept.')) return;
   try {
     const st = JSON.parse(localStorage.getItem(PQ_STATS_KEY) || '{}');
     st.seen = {}; st.missed = {};
@@ -6322,9 +6603,20 @@ function pqShowResults() {
   document.getElementById('pq-results-summary').textContent =
     `You answered ${correct} of ${total} correctly (${pct}%) in ${m}:${s<10?'0':''}${s}` +
     (unanswered > 0 ? (isExam ? `; ${unanswered} unanswered counted as incorrect` : `; ${unanswered} skipped and not scored`) : '') + '. ' +
-    (isExam
-      ? `Practice verdict uses a ${PQ_PRACTICE_PASS_PCT}% readiness line. The real ${COURSE.examCode} exam reports pass/fail only, with no published cut score or scaled score, so treat this as a readiness signal and review the domain breakdown below.`
-      : 'The real exam reports pass/fail only, so use this score as a readiness signal: review the explanations below, especially for missed domains.');
+    (SCORING.scaled
+      ? (isExam
+        ? `The ${PQ_PRACTICE_PASS_PCT}% PASS/NOT YET line is a practice readiness line, not a predicted exam score. Review the ${VOCAB.domainLc} breakdown below.`
+        : `Use this score as a readiness signal: review the explanations below, especially for missed ${VOCAB.domainsLc}.`)
+      : (isExam
+        ? `Practice verdict uses a ${PQ_PRACTICE_PASS_PCT}% readiness line. The real ${COURSE.examCode} exam reports pass/fail only, with no published cut score or scaled score, so treat this as a readiness signal and review the ${VOCAB.domainLc} breakdown below.`
+        : `The real exam reports pass/fail only, so use this score as a readiness signal: review the explanations below, especially for missed ${VOCAB.domainsLc}.`));
+  const scoringNote = document.getElementById('pq-results-scoring-note');
+  if (scoringNote) {
+    scoringNote.hidden = !SCORING.scaled;
+    scoringNote.textContent = SCORING.scaled
+      ? `About scoring: you got ${pct}% of these questions right. Microsoft reports exam results as a scaled score from 1 to ${SCORING.maxScaled}, and you need ${SCORING.passScaled} to pass. A scaled score is not the percentage of questions answered correctly, so ${SCORING.passScaled} does not mean ${Math.round(SCORING.passScaled / SCORING.maxScaled * 100)}% right. This app's PASS/NOT YET line (${PQ_PRACTICE_PASS_PCT}% correct) is only a practice readiness line, not a predicted scaled score.`
+      : '';
+  }
 
   document.getElementById('pq-results-meta').innerHTML = `
     ${isExam ? `<div><div class="label">Result</div><div class="value">${pass ? 'PASS' : 'FAIL'}</div></div>` : `<div><div class="label">Score</div><div class="value">${pct}%</div></div>`}
@@ -6694,7 +6986,7 @@ function pqRenderWeakAreas(anchorEl) {
   } catch (e) {}
   if (!weak.length) { box.style.display = 'none'; return; }
   box.innerHTML = `<span class="attention-banner-icon">🎯</span>
-    <span class="attention-banner-text">Weak practice-quiz domains</span>
+    <span class="attention-banner-text">Weak practice-quiz ${VOCAB.domainsLc}</span>
     <div class="attention-chips">${weak.map(([t, d]) => {
       const chs = PQ_DOMAIN_CHAPTERS[t] || [];
       const label = `${t} (${Math.round(100 * d.c / d.t)}%)`;

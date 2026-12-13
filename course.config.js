@@ -8,7 +8,7 @@
 // After editing, run: node scripts/build-content.js
 module.exports = {
   // Template version this course's engine files were last synced from (written by scripts/sync-template.js).
-  templateVersion: 'ms-template-v1',
+  templateVersion: 'ms-template-v2',
 
   // Identity
   slug: 'example',                 // lowercase; db course slug, window.SB_COURSE, docker names
@@ -25,7 +25,20 @@ module.exports = {
     maxQuestions: 30,  // questions in an exam-mode deck
     minutes: 45,       // exam-mode countdown
     passPct: 75,       // practice readiness line for the PASS/NOT YET verdict
+    // ms-template-v2: 'scaled' shows Microsoft's 1-1000 scaled-score note (passScaled to pass) on the exam result screen.
+    // Default 'percent' keeps the older wording. passPct stays the app's practice readiness line either way.
+    scoring: 'scaled',
+    passScaled: 700,
+    maxScaled: 1000,
   },
+
+  // ms-template-v2: user-visible names for "Domain" and "Objective" (defaults 'Domain' / 'Objective'; plurals add "s"
+  // unless `domains` / `objectives` are given). Microsoft skills outlines say "Skill area" and "Skill".
+  vocab: { domain: 'Skill area', objective: 'Skill' },
+
+  // ms-template-v2 (optional): carry saved progress over from older localStorage keys on first load. `to` is appended to
+  // `${storagePrefix}_`. Copied only when the new key is absent and the old key exists; old keys are never deleted.
+  // legacyStorage: [{ from: 'oldcourse_state', to: 'state' }, { from: 'oldcourse_pq_stats', to: 'pq_stats' }],
 
   // Code labs (lab type 'code-lab') run Python in the browser with Skulpt from jsDelivr. true adds that origin to the CSP.
   codeLabs: { skulpt: false },

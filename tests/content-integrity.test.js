@@ -85,3 +85,83 @@ test('chapter counts agree between content, seeds and dashboard', () => {
     assert.ok(seeds.includes(`'${c.id}', ${JSON.stringify(c.title).replace(/"/g, "'")}`) || seeds.includes(`${d.topics.length}, ${d.flashcards.length}, ${d.quiz.length}`), `${c.id} seeds counts`);
   }
 });
+
+// ms-template-v2 optional content: knowledge checks, numbers to know, Microsoft Learn links. A chapter without them passes.
+const LETTERS = /^[A-H]$/;
+const isHttps = (u) => typeof u === 'string' && /^https:\/\/[^\s/]+\.[^\s/]+/.test(u);
+test('knowledgeChecks: one array per topic, items { q, opts [[letter, text]], ans letter(s), explain }', () => {
+  for (const c of meta.chapters) {
+    const d = require(path.join(root, 'content', 'src', c.id + '.js'));
+    if (d.knowledgeChecks === undefined) continue;
+    assert.ok(Array.isArray(d.knowledgeChecks), `${c.id} knowledgeChecks must be an array`);
+    assert.ok(d.knowledgeChecks.length <= d.topics.length, `${c.id} knowledgeChecks has more entries than topics`);
+    d.knowledgeChecks.forEach((items, ti) => {
+      assert.ok(Array.isArray(items), `${c.id} knowledgeChecks[${ti}] must be an array`);
+      items.forEach((it, qi) => {
+        const at = `${c.id} knowledgeChecks[${ti}][${qi}]`;
+        assert.ok(typeof it.q === 'string' && it.q.trim().length > 5, `${at} q`);
+        assert.ok(Array.isArray(it.opts) && it.opts.length >= 2, `${at} opts`);
+        const letters = it.opts.map((o) => {
+          assert.ok(Array.isArray(o) && o.length === 2 && LETTERS.test(o[0]) && typeof o[1] === 'string' && o[1].trim(), `${at} option ${JSON.stringify(o)}`);
+          return o[0];
+        });
+        assert.equal(new Set(letters).size, letters.length, `${at} duplicate option letters`);
+        const ans = Array.isArray(it.ans) ? it.ans : [it.ans];
+        assert.ok(ans.length >= 1 && ans.length < letters.length, `${at} ans count`);
+        assert.equal(new Set(ans).size, ans.length, `${at} duplicate answer letters`);
+        for (const L of ans) assert.ok(letters.includes(L), `${at} answer ${L} not in options`);
+        assert.ok(typeof it.explain === 'string' && it.explain.trim().length > 10, `${at} explain`);
+      });
+    });
+  }
+});
+
+test('numbers: rows { concept, value, meaning, exam, caveat?, source (https) }', () => {
+  for (const c of meta.chapters) {
+    const d = require(path.join(root, 'content', 'src', c.id + '.js'));
+    if (d.numbers === undefined) continue;
+    assert.ok(Array.isArray(d.numbers), `${c.id} numbers must be an array`);
+    d.numbers.forEach((n, i) => {
+      const at = `${c.id} numbers[${i}]`;
+      for (const k of ['concept', 'value', 'meaning', 'exam']) assert.ok(typeof n[k] === 'string' && n[k].trim(), `${at} ${k}`);
+      if (n.caveat !== undefined) assert.ok(typeof n.caveat === 'string' && n.caveat.trim(), `${at} caveat`);
+      assert.ok(isHttps(n.source), `${at} source must be an https URL (learn.microsoft.com preferred): ${n.source}`);
+      const extra = Object.keys(n).filter((k) => !['concept', 'value', 'meaning', 'exam', 'caveat', 'source'].includes(k));
+      assert.deepEqual(extra, [], `${at} unknown fields`);
+    });
+  }
+});
+
+test('topic learnLinks: [{ title, url (https) }]', () => {
+  for (const c of meta.chapters) {
+    const d = require(path.join(root, 'content', 'src', c.id + '.js'));
+    d.topics.forEach((t, ti) => {
+      if (t.learnLinks === undefined) return;
+      assert.ok(Array.isArray(t.learnLinks), `${c.id} topic ${ti} learnLinks must be an array`);
+      t.learnLinks.forEach((l, i) => {
+        assert.ok(typeof l.title === 'string' && l.title.trim(), `${c.id} topic ${ti} learnLinks[${i}] title`);
+        assert.ok(isHttps(l.url), `${c.id} topic ${ti} learnLinks[${i}] url must be https: ${l.url}`);
+      });
+    });
+  }
+});
+
+test('generated KNOWLEDGE_CHECKS region matches the chapter sources', () => {
+  const html = fs.readFileSync(path.join(spa, 'index.html'), 'utf8');
+  const a = html.indexOf('/*@@BEGIN KNOWLEDGE_CHECKS@@*/');
+  const b = html.indexOf('/*@@END KNOWLEDGE_CHECKS@@*/');
+  assert.ok(a >= 0 && b > a, 'KNOWLEDGE_CHECKS region missing');
+  const ctx = vm.createContext({});
+  vm.runInContext(html.slice(a, b) + '\nthis.KC = KNOWLEDGE_CHECKS;', ctx);
+  for (const c of meta.chapters) {
+    const d = require(path.join(root, 'content', 'src', c.id + '.js'));
+    const src = d.knowledgeChecks || [];
+    if (!src.some((x) => x && x.length)) { assert.equal(ctx.KC[c.id], undefined, `${c.id} should have no knowledge checks`); continue; }
+    assert.equal(ctx.KC[c.id].length, d.topics.length, `${c.id} one entry per topic`);
+    d.topics.forEach((_, i) => assert.equal(JSON.stringify(ctx.KC[c.id][i]), JSON.stringify((src[i] || []).map((it) => ({ q: it.q, opts: it.opts, ans: it.ans, explain: it.explain }))), `${c.id} topic ${i} rebuilt`));
+  }
+  for (const c of meta.chapters) {
+    const d = require(path.join(root, 'content', 'src', c.id + '.js'));
+    assert.equal(html.includes(`id="numbers-${c.id}"`), !!(d.numbers && d.numbers.length), `${c.id} numbers card present only with numbers`);
+  }
+});

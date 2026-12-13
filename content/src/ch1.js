@@ -18,7 +18,28 @@ module.exports = {
         `Traffic for another network goes to the <strong>default gateway</strong>, usually a router. <strong>DNS</strong> (Domain Name System) turns names such as example.com into IP addresses.`,
       ],
       keypoint: 'Same network: deliver directly. Different network: send it to the default gateway.',
+      // Optional (ms-template-v2): "Read on Microsoft Learn" links under the topic. https URLs only.
+      learnLinks: [
+        { title: 'Azure Virtual Network overview', url: 'https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview' },
+        { title: 'Name resolution for resources in Azure virtual networks', url: 'https://learn.microsoft.com/azure/virtual-network/virtual-networks-name-resolution-for-vms-and-role-instances' },
+      ],
     },
+  ],
+  // Optional (ms-template-v2): "Check your understanding" items, one array per topic (same order as `topics`).
+  // ans is a letter, or an array of letters for a multi-answer item. Plain text (no HTML).
+  knowledgeChecks: [
+    [
+      { q: 'Which layer of the TCP/IP model adds source and destination IP addresses?', opts: [['A', 'Application'], ['B', 'Internet'], ['C', 'Transport'], ['D', 'Link']], ans: 'B', explain: 'The internet layer (IP) adds the addresses; the transport layer adds port numbers.' },
+      { q: 'Which two protocols work at the transport layer? (Choose two.)', opts: [['A', 'TCP'], ['B', 'IP'], ['C', 'UDP'], ['D', 'DNS']], ans: ['A', 'C'], explain: 'TCP and UDP are the transport protocols. IP is the internet layer and DNS is an application-layer service.' },
+    ],
+    [
+      { q: 'A host must reach a server on another network. Where does it send the packet first?', opts: [['A', 'The DNS server'], ['B', 'Every host on the subnet'], ['C', 'The default gateway'], ['D', 'The DHCP server']], ans: 'C', explain: 'Traffic for other networks goes to the default gateway, which routes it onward.' },
+    ],
+  ],
+  // Optional (ms-template-v2): "Numbers to know" rows for the chapter. caveat is optional; source must be an https URL.
+  numbers: [
+    { concept: 'DNS port', value: '53', meaning: 'DNS queries use port 53 (UDP for most lookups, TCP for large replies and zone transfers).', exam: 'A firewall rule that blocks port 53 breaks name resolution while IP connectivity still works.', source: 'https://www.rfc-editor.org/rfc/rfc1035' },
+    { concept: 'IPv4 address length', value: '32 bits', meaning: 'An IPv4 address is 32 bits, written as four 8-bit octets (0-255).', exam: 'A /24 prefix leaves 8 bits for hosts: 256 addresses.', caveat: 'Some addresses in each subnet are reserved (network and broadcast), and cloud providers often reserve more.', source: 'https://www.rfc-editor.org/rfc/rfc791' },
   ],
   scenarios: [
     ['A user can reach websites by IP address but not by name. Which service is most likely failing?', 'DNS. Name resolution is failing while IP connectivity works.'],
