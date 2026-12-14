@@ -1,6 +1,6 @@
 {
-  "version": "ms-template-v6",
-  "generated": "2026-12-13",
+  "version": "ms-template-v7",
+  "generated": "2026-12-14",
   "files": {
     ".dockerignore": "ed1d12bf3d3c7d5e",
     ".env.example": "d95679f562a7295b",
@@ -26,7 +26,7 @@
     "docs/OLLAMA_HTTPS.md": "afddddf1d81cff0e",
     "docs/PERFORMANCE_TESTING.md": "317be7dedd5700ae",
     "docs/SEARCH_PLAN.md": "506df794724cb0ab",
-    "docs/TEMPLATE.md": "6901e8382e79ed99",
+    "docs/TEMPLATE.md": "385f5a9007da1150",
     "index.html": "94edf4f47232e605",
     "middleware/security.js": "2666c5de920b52b8",
     "question-importer/Dockerfile": "b72c7245c4a74084",
@@ -53,7 +53,7 @@
     "scripts/verify-bank.js": "238263fc86084552",
     "server.js": "21237ef469beb40d",
     "tests/access-control.test.js": "46e1e8aefcd958ef",
-    "tests/ai-foundry.test.js": "558d7ed8fef089e9",
+    "tests/ai-foundry.test.js": "7001be4b9c5304cf",
     "tests/ai-site-cap.test.js": "5905aacfbd186303",
     "tests/bank-quality.test.js": "db585cc2915f3b26",
     "tests/content-integrity.test.js": "95a86c3c8197ddc0",

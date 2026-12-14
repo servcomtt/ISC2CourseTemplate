@@ -267,8 +267,13 @@ describe('/api/ai: budgets', () => {
 
   test('the last turn gets a smaller output cap instead of overrunning', async () => {
     upstream.mode = 'ok';
+    // The input estimate includes the course's system prompt, which grows with the course outline, so leave room for
+    // that estimate plus a small reply (this works for any course).
+    const ai = require('../routes/ai.js');
+    const estIn = ai.estimateTokens(ai.PROMPTS.chat.length + 'short'.length) + 20;
     const id = await newChat('u-lastturn');
-    sqlite.prepare('UPDATE ai_chats SET used_tokens = 9700 WHERE id = ?').run(id);
+    const budget = sqlite.prepare('SELECT token_budget FROM ai_chats WHERE id = ?').get(id).token_budget;
+    sqlite.prepare('UPDATE ai_chats SET used_tokens = ? WHERE id = ?').run(budget - estIn - 300, id);
     const res = await request('POST', `/api/ai/chats/${id}/messages`, { headers: authAs('u-lastturn'), body: { text: 'short' } });
     assert.equal(res.status, 200, res.body);
     assert.ok(upstream.lastBody.max_output_tokens < 500 && upstream.lastBody.max_output_tokens >= 100,

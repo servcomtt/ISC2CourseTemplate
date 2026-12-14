@@ -152,3 +152,8 @@ does not write `course.config.js` (except `templateVersion`) or `content/src/`, 
 - Fix: the v5 `.gitignore` line for Office autosave files used `[Autosaved]` unescaped, which git reads as a
   character class and so ignored almost every file. It is now `*\[Autosaved\]*`, with a test that engine and content
   files are not ignored.
+
+## ms-template-v7
+
+- `tests/ai-foundry.test.js` "last turn gets a smaller output cap" sizes the chat budget from the real system-prompt
+  estimate instead of a fixed 9700, so it passes for courses whose prompt is longer than the sample (AZ-802).
