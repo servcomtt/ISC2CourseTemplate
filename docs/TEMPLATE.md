@@ -165,3 +165,9 @@ does not write `course.config.js` (except `templateVersion`) or `content/src/`, 
   APIs (no `*` route wildcards, `req.param()` or `res.send(status)`); `inputSanitizer` now shadows the read-only Express 5 `req.query` getter with `Object.defineProperty` instead of assigning it. The root `package.json` is course-owned: apply
   the same bumps in each course when it syncs to v8.
 - Workflows: actions/checkout v7, actions/cache v6, configure-pages v6, upload-pages-artifact v5, deploy-pages v5.
+
+## ms-template-v9
+
+- Practice quiz: for an interactive item (`type` dropdown / match / order / hotspot / sim) the explanation no longer
+  starts with "The correct answer is: A. I worked through this scenario…". That text is only the plain-choice
+  fallback (`opts`/`ans`) that every bank item carries; the real key is shown in the controls after submitting.
