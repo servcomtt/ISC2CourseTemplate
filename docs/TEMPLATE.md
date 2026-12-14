@@ -157,3 +157,11 @@ does not write `course.config.js` (except `templateVersion`) or `content/src/`, 
 
 - `tests/ai-foundry.test.js` "last turn gets a smaller output cap" sizes the chat budget from the real system-prompt
   estimate instead of a fixed 9700, so it passes for courses whose prompt is longer than the sample (AZ-802).
+
+## ms-template-v8
+
+- Dependency updates (from Dependabot): Express 5.3, uuid 14, better-sqlite3 13.2, form-data 4.0.7, pg 8.23 in the
+  root `package.json`, and Express 5.3, uuid 14, canvas 3.2.5 in `question-importer/`. The engine uses no Express 4-only
+  APIs (no `*` route wildcards, `req.param()` or `res.send(status)`); `inputSanitizer` now shadows the read-only Express 5 `req.query` getter with `Object.defineProperty` instead of assigning it. The root `package.json` is course-owned: apply
+  the same bumps in each course when it syncs to v8.
+- Workflows: actions/checkout v7, actions/cache v6, configure-pages v6, upload-pages-artifact v5, deploy-pages v5.

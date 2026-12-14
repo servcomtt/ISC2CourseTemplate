@@ -231,7 +231,10 @@ function inputSanitizer() {
       req.body = deepSanitize(req.body);
     }
     if (req.query && typeof req.query === 'object') {
-      req.query = deepSanitize(req.query);
+      // Express 5 makes req.query a getter on the prototype: shadow it on the request.
+      Object.defineProperty(req, 'query', {
+        value: deepSanitize(req.query), writable: true, configurable: true, enumerable: true,
+      });
     }
     next();
   };
