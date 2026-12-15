@@ -33,7 +33,7 @@ module.exports = {
       { q: 'Which two protocols work at the transport layer? (Choose two.)', opts: [['A', 'TCP'], ['B', 'IP'], ['C', 'UDP'], ['D', 'DNS']], ans: ['A', 'C'], explain: 'TCP and UDP are the transport protocols. IP is the internet layer and DNS is an application-layer service.' },
     ],
     [
-      { q: 'A host must reach a server on another network. Where does it send the packet first?', opts: [['A', 'The DNS server'], ['B', 'Every host on the subnet'], ['C', 'The default gateway'], ['D', 'The DHCP server']], ans: 'C', explain: 'Traffic for other networks goes to the default gateway, which routes it onward.' },
+      { q: 'A host must reach a server on another network. Where does it send the packet FIRST?', opts: [['A', 'The DNS server'], ['B', 'Every host on the subnet'], ['C', 'The default gateway'], ['D', 'The DHCP server']], ans: 'C', explain: 'Traffic for other networks goes to the default gateway, which routes it onward.', manager: 'Follow the defined path before improvising: the documented route (the gateway) is the first step, as policy is before a workaround.' },
     ],
   ],
   // Optional (ms-template-v2): "Numbers to know" rows for the chapter. caveat is optional; source must be an https URL.
@@ -89,8 +89,9 @@ module.exports = {
   // Practice bank items: q (stem), o (options), a (key letters), e (why the key is right), w (why each wrong option fails).
   practice: [
     {
-      q: 'Users report that https://intranet.example.com does not load, but https://10.0.0.15 (the same server) works. Which service should the technician troubleshoot?',
+      q: 'Users report that https://intranet.example.com does not load, but https://10.0.0.15 (the same server) works. Which service should the technician troubleshoot FIRST?',
       o: ['DHCP', 'DNS', 'NTP', 'SNMP'],
+      level: 1, obj: '1.2',
       a: 'B',
       e: 'The server answers by IP address, so connectivity is fine; only the name lookup fails, and DNS resolves names to addresses.',
       w: { A: 'DHCP hands out addresses; the client already reaches the server by IP.', C: 'NTP keeps clocks in sync and does not resolve names.', D: 'SNMP monitors devices and does not resolve names.' },
@@ -98,6 +99,7 @@ module.exports = {
     {
       q: 'A firewall must allow encrypted remote command-line administration of Linux servers. Which port should be opened?',
       o: ['TCP 23', 'TCP 22', 'UDP 161', 'TCP 80'],
+      level: 1, obj: '1.2',
       a: 'B',
       e: 'SSH (Secure Shell) gives encrypted remote command-line access and listens on TCP port 22.',
       w: { A: 'TCP 23 is Telnet, which sends everything, including passwords, in clear text.', C: 'UDP 161 is SNMP, used for monitoring.', D: 'TCP 80 is unencrypted HTTP web traffic.' },
@@ -105,6 +107,8 @@ module.exports = {
     {
       q: 'A laptop joins the office Wi-Fi and receives the address 169.254.12.7. Which service most likely failed?',
       o: ['DHCP', 'DNS', 'NAT', 'HTTPS'],
+      level: 2, obj: ['1.1', '1.2'],
+      manager: 'Diagnose before you act: a self-assigned address points to the service that hands out addresses, so check that service before replacing hardware or changing the network.',
       a: 'A',
       e: 'An address from 169.254.0.0/16 is a self-assigned (APIPA) address, which a client uses when no DHCP server answers.',
       w: { B: 'DNS resolves names; it does not hand out addresses.', C: 'NAT translates addresses at the router; it does not assign them to clients.', D: 'HTTPS is web traffic and plays no part in address assignment.' },
@@ -112,6 +116,7 @@ module.exports = {
     {
       q: 'Which layer of the TCP/IP model is responsible for moving frames across one physical network?',
       o: ['Application', 'Transport', 'Internet', 'Link'],
+      level: 2, obj: '1.1',
       a: 'D',
       e: 'The link layer (Ethernet, Wi-Fi) moves frames between devices on the same physical network.',
       w: { A: 'The application layer carries the user data, such as a web page.', B: 'The transport layer adds ports and, for TCP, reliability.', C: 'The internet layer adds IP addresses and routes between networks.' },
@@ -119,6 +124,7 @@ module.exports = {
     {
       q: 'Which two protocols are used at the transport layer of the TCP/IP model? (Choose two.)',
       o: ['TCP', 'IP', 'UDP', 'ARP'],
+      level: 3, obj: '1.1',
       a: 'AC',
       e: 'TCP (reliable, connection-oriented) and UDP (fast, connectionless) are the two transport-layer protocols.',
       w: { B: 'IP works at the internet layer and handles addressing and routing.', D: 'ARP maps IP addresses to MAC addresses on the local link.' },

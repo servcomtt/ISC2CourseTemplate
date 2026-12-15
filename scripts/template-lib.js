@@ -1,7 +1,7 @@
 'use strict';
 // Shared helpers for scripts/sync-template.js and tests/template-drift.test.js.
-// The ENGINE is every file a course shares with MSCourseTemplate. A course never edits engine files directly:
-// change them in MSCourseTemplate, bump its version, then sync. Generated regions inside engine files
+// The ENGINE is every file a course shares with ISC2CourseTemplate. A course never edits engine files directly:
+// change them in ISC2CourseTemplate, bump its version, then sync. Generated regions inside engine files
 // (@@BEGIN/@@END blocks, data-course spans, the LABS data in labs.js, the seeds content block) are course data
 // and are ignored when comparing.
 const fs = require('node:fs');

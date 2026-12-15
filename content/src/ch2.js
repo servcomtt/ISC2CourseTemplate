@@ -71,8 +71,10 @@ module.exports = {
   ],
   practice: [
     {
-      q: 'A company must make sure that stolen laptops do not expose customer files. Which control best meets this requirement?',
+      q: 'A company must make sure that stolen laptops do not expose customer files. Which control BEST meets this requirement?',
       o: ['Full disk encryption', 'A host-based firewall', 'Automatic OS updates', 'Daily backups'],
+      level: 2, obj: '2.2',
+      manager: 'Start from the business risk: the asset at risk is customer data on lost devices, so pick the control that protects that data, not the device or the network.',
       a: 'A',
       e: 'Full disk encryption keeps the data unreadable without the key, so a stolen laptop does not expose files (confidentiality at rest).',
       w: { B: 'A host firewall filters network traffic; it does not protect the disk of a stolen device.', C: 'Updates fix vulnerabilities but do not protect data on a stolen disk.', D: 'Backups restore data (availability) but do not stop a thief from reading it.' },
@@ -80,13 +82,16 @@ module.exports = {
     {
       q: 'An administrator wants to confirm that a downloaded installer was not modified. What should the administrator compare?',
       o: ['The file size', 'The file hash with the vendor\'s published hash', 'The download speed', 'The file name'],
+      level: 1, obj: '2.2',
       a: 'B',
       e: 'Matching the hash with the vendor\'s published value shows that the file content is unchanged (integrity).',
       w: { A: 'Two different files can have the same size.', C: 'Download speed says nothing about the content.', D: 'A file name is easy to fake.' },
     },
     {
-      q: 'A help desk technician has full domain administrator rights but only needs to reset user passwords. Which principle does this violate?',
+      q: 'A help desk technician has full domain administrator rights but only needs to reset user passwords. Which principle does this MOST directly violate?',
       o: ['Defense in depth', 'Separation of duties', 'Availability', 'Least privilege'],
+      level: 2, obj: '2.1',
+      manager: 'A manager fixes the policy gap, not just the account: grant access by job need and review it, so the same over-provisioning does not happen again.',
       a: 'D',
       e: 'Least privilege means giving an account only the access its job needs; password resets do not need domain administrator rights.',
       w: { A: 'Defense in depth is about layering controls, not about the size of one account\'s rights.', B: 'Separation of duties splits a sensitive task between people; here one person simply has too much access.', C: 'Availability is a CIA property, not an access-control principle.' },
@@ -94,6 +99,7 @@ module.exports = {
     {
       q: 'Which of the following combinations is multifactor authentication?',
       o: ['A password and a security question', 'A fingerprint and a face scan', 'A password and a code from a hardware token', 'A PIN and a password'],
+      level: 3, obj: '2.2',
       a: 'C',
       e: 'A password is something you know and a hardware token is something you have: two different categories.',
       w: { A: 'Both are something you know.', B: 'Both are something you are.', D: 'Both are something you know.' },

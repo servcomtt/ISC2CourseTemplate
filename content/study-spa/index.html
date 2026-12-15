@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,"><!-- no favicon request (a 404 on static hosts) -->
 <!--@@BEGIN course@@-->
 <title>Example Certification Study Buddy</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
-<script>var COURSE = window.COURSE = {"slug":"example","name":"Example Certification","shortName":"Example+","examCode":"EX0-001","storagePrefix":"example","exam":{"maxQuestions":30,"minutes":45,"passPct":75,"scoring":"scaled","passScaled":700,"maxScaled":1000},"vocab":{"domain":"Skill area","domains":"Skill areas","objective":"Skill","objectives":"Skills"},"legacyStorage":[],"ai":{"topicArea":"IT concepts"},"templateVersion":"ms-template-v9","chapters":["ch1","ch2"]};</script>
+<script>var COURSE = window.COURSE = {"slug":"example","name":"Example Certification","shortName":"Example+","examCode":"EX0-001","storagePrefix":"example","exam":{"maxQuestions":30,"minutes":45,"passPct":70,"scoring":"isc2","passScaled":700,"maxScaled":1000,"mode":"cat","cat":{"minItems":6,"maxItems":10,"pretestItems":2,"minutes":15,"minOperationalForResult":4,"confidence":0.95,"passTheta":0}},"vocab":{"domain":"Domain","domains":"Domains","objective":"Objective","objectives":"Objectives"},"legacyStorage":[],"ai":{"topicArea":"IT concepts"},"templateVersion":"isc2-template-v1","chapters":["ch1","ch2"],"vendor":"ISC2","links":{"label":"Further reading","labsLabel":"Hands-on practice"},"isc2":{"highlightQualifiers":true},"domains":[{"id":"1.0","name":"Networking Basics","pct":45},{"id":"2.0","name":"Security Basics","pct":55}],"outlines":[{"id":"2024","label":"April 2024 outline","effective":"2024-04-15","weights":{"1.0":45,"2.0":55},"until":"2027-04-14"},{"id":"2027","label":"April 2027 outline","effective":"2027-04-15","weights":{"1.0":40,"2.0":60},"domainNames":{"2.0":"Security Principles and Controls"},"changes":{"1.2":"Encrypted DNS (DNS over HTTPS) is named under common services.","2.2":"Passkeys are named as a phishing-resistant authentication factor."},"source":"https://www.isc2.org/certifications"}],"certification":{"title":"Example+ certification journey","checked":"2026-12-15","experienceYears":5,"domainsRequired":2,"waiverYears":1,"waiverCredentials":["A bachelor's or master's degree in computer science, IT or a related field","A credential from the ISC2 approved list (for example CompTIA Security+, CCSP, CISM)"],"associateYears":6,"endorsementMonths":9,"fullTimeHoursPerWeek":35,"partTimeMinHours":20,"partTimeMaxHours":34,"hoursPerYear":2080,"cpe":{"cycleYears":3,"total":120,"groupAMin":90,"amf":135},"retake":{"waits":[30,60,90],"maxPer12Months":4},"sources":[{"title":"ISC2: CISSP experience requirements","url":"https://www.isc2.org/certifications/cissp/cissp-experience-requirements"},{"title":"ISC2: Endorsement","url":"https://www.isc2.org/endorsement"},{"title":"ISC2: Certification maintenance (CPE) handbook","url":"https://edge.sitecorecloud.io/internationf173-xmc4e73-prodbc0f-9660/media/Project/ISC2/Main/Media/documents/members/MEM-Certification-Maintenance-Handbook-Digital.pdf"},{"title":"ISC2: CAT FAQ (exam rules and retake policy)","url":"https://www.isc2.org/certifications/computerized-adaptive-testing"}]}};</script>
 <style id="course-theme">body.theme-dark, body.theme-contrast { --dtext-1: #0092b8; }</style>
 <!--@@END course@@-->
 <!-- CSP for hosts that cannot set headers (GitHub Pages). frame-ancestors is not supported in meta CSP.
@@ -1651,6 +1652,45 @@
   .gs-chip { min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--border); border-radius: 999px; background: #fff; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
   .gs-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
   .gs-chip:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+  /* isc2-template-v1: manager callout, qualifier highlight, outline versions, adaptive exam, certification journey */
+  .manager-callout { margin-top: 12px; padding: 10px 14px; border-left: 4px solid var(--warning); border-radius: 8px; background: rgba(251,188,4,0.10); color: var(--text); font-size: 14px; line-height: 1.55; }
+  .manager-callout .mc-title { display: block; font-weight: 800; font-size: 13px; margin-bottom: 4px; }
+  .manager-callout p { margin: 0; }
+  mark.qualifier { background: #fff3b0; color: #202124; padding: 0 2px; border-radius: 3px; font-weight: 800; }
+  .outlines-table th[data-outline], .outlines-table td[data-outline] { text-align: center; }
+  .outlines-table .outline-eff { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); }
+  .outlines-table .outline-active { background: rgba(26,115,232,0.10); color: var(--text); font-weight: 700; }
+  .outline-status { font-size: 13px; color: var(--text-muted); margin: 4px 0 10px; }
+  .outline-changes { margin-top: 14px; }
+  .outline-changes h4 { font-size: 14px; margin-bottom: 6px; }
+  .outline-changes.outline-upcoming h4::after { content: ' (applies to your exam)'; font-weight: 500; color: var(--text-muted); }
+  .outline-source { font-size: 13px; margin-top: 6px; }
+  .cat-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 14px; }
+  .cat-meta .cat-timer { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cat-break { font-size: 12px; color: var(--text-muted); margin: 0 0 12px; }
+  .cat-opt[aria-pressed="true"] { border-color: var(--primary); background: rgba(26,115,232,0.08); color: var(--text); }
+  .cat-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+  .cat-bands { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .cat-bands th, .cat-bands td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .band-Above { color: var(--accent-text); font-weight: 700; }
+  .band-Near { color: var(--warning-text); font-weight: 700; }
+  .band-Below { color: var(--danger-text); font-weight: 700; }
+  .cat-note { font-size: 13px; color: var(--text-muted); margin: 10px 0 0; }
+  .cat-history { font-size: 13px; margin-top: 10px; }
+  .cat-history li { margin: 2px 0 2px 18px; }
+  .jr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
+  .jr-grid label, .jr-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+  .jr-grid input, .jr-grid select, .jr-field input { font: inherit; font-weight: 400; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--card-bg); color: var(--text); }
+  .jr-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .jr-table th, .jr-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  .jr-result { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: rgba(26,115,232,0.08); color: var(--text); font-size: 14px; }
+  .jr-check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 6px 0; }
+  .jr-meter { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; margin: 6px 0; }
+  .jr-meter > div { height: 100%; background: var(--accent); }
+  .jr-sources { font-size: 13px; }
+  .jr-sources li { margin: 3px 0 3px 18px; }
+  .jr-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 </style>
 <link rel="stylesheet" href="assets/styles.css">
 </head>
@@ -1696,7 +1736,7 @@
       <span class="ch-num">⌂</span> Dashboard
     </a>
     <a href="#" onclick="showPage('domains', this); return false;">
-      <span class="ch-num">◎</span> Exam <span data-course="vocabDomains">Skill areas</span>
+      <span class="ch-num">◎</span> Exam <span data-course="vocabDomains">Domains</span>
     </a>
     <div class="nav-section">Chapters</div>
 
@@ -1743,6 +1783,9 @@
     </a>
     <a href="#" onclick="showPage('practiceQuiz', this)">
       <span class="ch-num">📝</span> Practice Quiz
+    </a>
+    <a href="#" id="nav-journey" onclick="showPage('journey', this); return false;" style="display:none">
+      <span class="ch-num">🧭</span> Certification Journey
     </a>
   </nav>
 
@@ -1864,6 +1907,23 @@
         </div>
       </div>
 
+      <!-- isc2-template-v1: exam date (outline versions) and qualifier highlighting; shown only when the course uses them -->
+      <div class="settings-section" id="set-exam-section" style="display:none">
+        <div class="settings-section-title">My Exam</div>
+        <div class="settings-toggle-row" id="set-exam-date-row" style="display:none">
+          <label for="set-exam-date">My exam date</label>
+          <input type="date" id="set-exam-date" onchange="setSetting('examDate', this.value)">
+        </div>
+        <p id="set-exam-date-note" style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;display:none">Picks the exam outline (weights and changes) that is in force on that date. Leave it empty to use today.</p>
+        <div class="settings-toggle-row" id="tog-qualifiers-row" style="display:none">
+          <span id="tog-qualifiers-label">Highlight qualifiers (BEST, FIRST, MOST, NOT…) in questions</span>
+          <label class="settings-toggle">
+            <input type="checkbox" id="tog-qualifiers" aria-labelledby="tog-qualifiers-label" onchange="setSetting('highlightQualifiers', this.checked ? '1' : '0')">
+            <span class="tog-track"></span>
+          </label>
+        </div>
+      </div>
+
       <!-- Reset -->
       <div class="settings-reset-row">
         <button class="settings-reset-btn" onclick="resetSettings()">↺ Reset to Defaults</button>
@@ -1908,10 +1968,10 @@
       <div id="pq-setup-screen">
         <div class="dashboard-hero" style="margin-bottom:18px">
           <h2>Practice Quiz</h2>
-          <p>Scenario-style practice questions aligned to the <span data-course="examCode">EX0-001</span> <span data-course="vocabDomainsLc">skill areas</span>. Choose your <span data-course="vocabDomainsLc">skill areas</span>, set the count, and start quizzing.</p>
+          <p>Scenario-style practice questions aligned to the <span data-course="examCode">EX0-001</span> <span data-course="vocabDomainsLc">domains</span>. Choose your <span data-course="vocabDomainsLc">domains</span>, set the count, and start quizzing.</p>
           <div class="exam-meta">
             <div><div class="label">Questions</div><div class="value" id="pq-hero-total">0</div></div>
-            <div><div class="label"><span data-course="vocabDomains">Skill areas</span></div><div class="value"><span data-course="domainCount">2</span></div></div>
+            <div><div class="label"><span data-course="vocabDomains">Domains</span></div><div class="value"><span data-course="domainCount">2</span></div></div>
             <div><div class="label">Multi-Answer</div><div class="value" id="pq-hero-multi">0</div></div>
           </div>
         </div>
@@ -1930,6 +1990,11 @@
                 <div class="qt-icon">⏱️</div>
                 <div class="qt-name">Exam Mode</div>
                 <div class="qt-desc">Up to <span data-course="examMaxQuestions">30</span> questions · <span data-course="examMinutes">45</span>-minute countdown (<span data-course="examCode">EX0-001</span> exam length) · No hints. Full review at the end.</div>
+              </button>
+              <button class="pq-qtype-btn" id="pq-qtype-cat" onclick="pqSetQuizType('cat')" style="display:none">
+                <div class="qt-icon">🎯</div>
+                <div class="qt-name">Adaptive exam (CAT)</div>
+                <div class="qt-desc" id="pq-cat-desc">Items adapt to your answers · No going back · Pass/fail with proficiency per domain.</div>
               </button>
             </div>
           </div>
@@ -1954,6 +2019,7 @@
                   <button class="pq-mode-btn" id="pq-src-unseen" onclick="pqSetSource('unseen')">🆕 Not seen yet <span class="pq-src-n" id="pq-src-n-unseen"></span></button>
                   <button class="pq-mode-btn" id="pq-src-missed" onclick="pqSetSource('missed')">❌ Got wrong <span class="pq-src-n" id="pq-src-n-missed"></span></button>
                   <button class="pq-mode-btn" id="pq-src-unseenOrMissed" onclick="pqSetSource('unseenOrMissed')">🔁 Not seen + got wrong <span class="pq-src-n" id="pq-src-n-unseenOrMissed"></span></button>
+                  <button class="pq-mode-btn" id="pq-src-manager" onclick="pqSetSource('manager')" style="display:none">🧭 Manager-style questions <span class="pq-src-n" id="pq-src-n-manager"></span></button>
                 </div>
                 <p style="font-size:12px;color:var(--text-muted);margin:6px 0 0">"Got wrong" holds the questions whose last answer was wrong; answering one correctly takes it off the list. <a href="#" onclick="pqResetHistory();return false" id="pq-reset-history">Reset question history</a></p>
               </div>
@@ -1975,8 +2041,8 @@
                 </div>
               </div>
               <div style="margin-top:16px">
-                <div style="font-size:13px;font-weight:600;margin-bottom:4px">Questions per <span data-course="vocabDomainLc">skill area</span> <span style="font-weight:400;color:var(--text-muted)">(optional)</span></div>
-                <p style="font-size:12px;color:var(--text-muted);margin:0 0 8px">Enter a count for any <span data-course="vocabDomainLc">skill area</span> to build the quiz from those counts instead of the total above. Leave all blank to use the total.</p>
+                <div style="font-size:13px;font-weight:600;margin-bottom:4px">Questions per <span data-course="vocabDomainLc">domain</span> <span style="font-weight:400;color:var(--text-muted)">(optional)</span></div>
+                <p style="font-size:12px;color:var(--text-muted);margin:0 0 8px">Enter a count for any <span data-course="vocabDomainLc">domain</span> to build the quiz from those counts instead of the total above. Leave all blank to use the total.</p>
                 <div id="pq-domain-counts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px"></div>
               </div>
               <div style="margin-top:16px">
@@ -1998,7 +2064,7 @@
                   <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Questions</div>
                 </div>
                 <div style="text-align:center;padding:14px;background:var(--bg);border-radius:10px">
-                  <div style="font-size:28px;font-weight:800;color:var(--danger)">165</div>
+                  <div style="font-size:28px;font-weight:800;color:var(--danger)"><span data-course="examMinutes">45</span></div>
                   <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Minutes</div>
                 </div>
                 <div style="text-align:center;padding:14px;background:var(--bg);border-radius:10px">
@@ -2006,7 +2072,17 @@
                   <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Real exam is pass/fail</div>
                 </div>
               </div>
-              <p style="font-size:12px;color:var(--text-muted);margin-top:12px">Questions are sampled across all <span data-course="examCode">EX0-001</span> <span data-course="vocabDomainsLc">skill areas</span> using the official weights (<span data-course="weightsSummary">Networking Basics 40–50%, Security Basics 55%</span>). Unanswered questions count as incorrect. No feedback is shown during the exam. Full explanations are available in the review at the end.</p>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:12px">Questions are sampled across all <span data-course="examCode">EX0-001</span> <span data-course="vocabDomainsLc">domains</span> using the official weights (<span data-course="weightsSummary">Networking Basics 40–50%, Security Basics 55%</span>). Unanswered questions count as incorrect. No feedback is shown during the exam. Full explanations are available in the review at the end.</p>
+            </div>
+          </div>
+
+          <!-- isc2-template-v1: adaptive exam info (shown for the CAT mode) -->
+          <div id="pq-cat-opts" style="display:none">
+            <div class="card" style="margin-bottom:16px">
+              <h3><span class="icon">🎯</span> Adaptive Exam Simulation</h3>
+              <ul class="topic-list" id="pq-cat-facts"></ul>
+              <p class="cat-note">A simulation of computerized adaptive testing built from this app's practice bank. It is not the exam provider's item pool or algorithm, and its result is a study signal, not a prediction.</p>
+              <div id="pq-cat-history"></div>
             </div>
           </div>
 
@@ -2046,6 +2122,7 @@
               <div class="pq-exp-text" id="pq-exp-correct-text"></div>
             </div>
             <div class="pq-exp-domain" id="pq-exp-domain"></div>
+            <div id="pq-manager"></div>
             <div class="pq-ai-tutor" id="pq-ai-tutor" style="display:none" aria-live="polite">
               <span class="pq-ai-tutor-title">Quick-learn</span>
               <div id="pq-ai-status" class="pq-ai-status"></div>
@@ -2095,13 +2172,68 @@
           <button class="btn btn-outline" style="padding:12px 28px;font-size:15px" onclick="pqGoSetup()">Change Settings</button>
         </div>
       </div>
+
+      <!-- isc2-template-v1: ADAPTIVE EXAM (CAT) SCREEN. One item at a time; no Previous, no flag, no review. -->
+      <div id="cat-screen" style="display:none">
+        <div class="card">
+          <div class="cat-meta">
+            <span id="cat-counter">Item 1</span>
+            <span class="cat-timer" role="timer" aria-live="off">Time left: <span id="cat-timer">0:00</span></span>
+            <button type="button" class="btn btn-outline" style="font-size:12px;padding:4px 12px" onclick="catEndNow()">End exam</button>
+          </div>
+          <p class="cat-break">Breaks count against your time: the clock keeps running.</p>
+          <div id="cat-live" class="gs-sr-only" role="status" aria-live="polite"></div>
+          <span class="pq-topic-tag" id="cat-topic"></span>
+          <div class="pq-question" id="cat-question" tabindex="-1"></div>
+          <div id="cat-images" style="display:none;margin:12px 0"></div>
+          <pre id="cat-exhibit" class="pq-exhibit" style="display:none" aria-label="Exhibit"></pre>
+          <div id="cat-hint" class="pq-multi-hint" style="display:none"></div>
+          <div class="pq-options" id="cat-options" role="group" aria-labelledby="cat-question"></div>
+          <div class="cat-actions">
+            <button type="button" class="btn btn-primary" id="cat-confirm" onclick="catConfirm()" disabled>Confirm answer and continue ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- isc2-template-v1: ADAPTIVE EXAM RESULT -->
+      <div id="cat-results-screen" style="display:none">
+        <div class="dashboard-hero" style="margin-bottom:20px">
+          <h2 id="cat-result-title" tabindex="-1">Adaptive exam complete</h2>
+          <p id="cat-result-summary"></p>
+          <div class="exam-meta" id="cat-result-meta"></div>
+        </div>
+        <p class="pq-scoring-note" id="cat-scoring-note"></p>
+        <div class="card" style="margin-bottom:20px">
+          <h3><span class="icon">📊</span> Proficiency by <span data-course="vocabDomainLc">domain</span></h3>
+          <div id="cat-bands"></div>
+          <p class="cat-note" id="cat-band-note"></p>
+        </div>
+        <div class="card" style="margin-bottom:24px">
+          <h3><span class="icon">📖</span> Item Review <span id="cat-review-count" style="font-size:13px;font-weight:500;color:var(--text-muted)"></span></h3>
+          <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px">The real exam has no review. This study app shows every item with its explanation; pretest items were not scored.</p>
+          <div class="pq-review-list" id="cat-review-list"></div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" style="padding:12px 28px;font-size:15px" onclick="catStart()">New Adaptive Exam ▶</button>
+          <button class="btn btn-outline" style="padding:12px 28px;font-size:15px" onclick="pqGoSetup()">Change Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- isc2-template-v1: CERTIFICATION JOURNEY (course.config.js certification; rendered by renderJourney) -->
+    <div id="page-journey" class="page">
+      <div class="dashboard-hero">
+        <h2>Certification Journey</h2>
+        <p id="jr-intro">Plan the steps after the exam: experience, endorsement, continuing education and retakes. Everything you enter stays in this browser.</p>
+      </div>
+      <div id="journey-root"></div>
     </div>
 
     <!-- ===== TERMINOLOGY ===== -->
     <div id="page-terminology" class="page">
       <div class="dashboard-hero">
         <h2>Terminology Reference</h2>
-        <p>Plain-language definitions for every key term across all <span data-course="domainCount">2</span> exam <span data-course="vocabDomainsLc">skill areas</span>. Click a <span data-course="vocabDomainLc">skill area</span> to expand, or search for any term.</p>
+        <p>Plain-language definitions for every key term across all <span data-course="domainCount">2</span> exam <span data-course="vocabDomainsLc">domains</span>. Click a <span data-course="vocabDomainLc">domain</span> to expand, or search for any term.</p>
       </div>
       <div class="term-search-wrap">
         <span class="term-search-icon">🔍</span>
@@ -2221,28 +2353,53 @@
 <!--@@BEGIN domains@@-->
     <div id="page-domains" class="page">
       <div class="dashboard-hero">
-        <h2>Exam Skill areas &amp; Weightings</h2>
-        <p>The EX0-001 exam covers two skill areas and 4 skills. Use the weightings to prioritise your study time — Security Basics is the heaviest.</p>
+        <h2>Exam Domains &amp; Weightings</h2>
+        <p>The EX0-001 exam covers two domains and 4 objectives. Use the weightings to prioritise your study time — Security Basics is the heaviest.</p>
       </div>
       <div class="card" style="margin-bottom:20px">
-        <h3><span class="icon">🎯</span> Skill area Weightings</h3>
+        <h3><span class="icon">🎯</span> Domain Weightings</h3>
         <div class="domain-row">
-          <div class="domain-name">1.0 Networking Basics</div>
+          <div class="domain-name">1.0 <span data-domain-name="1.0">Networking Basics</span></div>
           <div class="domain-bar-wrap"><div class="domain-bar" style="width:45%;background:#0092b8"></div></div>
           <div class="domain-pct" style="color:var(--dtext-1,#00728f)">40–50%</div>
         </div>
         <div class="domain-row">
-          <div class="domain-name">2.0 Security Basics</div>
+          <div class="domain-name">2.0 <span data-domain-name="2.0">Security Basics</span></div>
           <div class="domain-bar-wrap"><div class="domain-bar" style="width:55%;background:#7b2d8e"></div></div>
           <div class="domain-pct" style="color:#7b2d8e">55%</div>
         </div>
       </div>
-      <div class="section-title">Exam Skills — Click Any Skill area to Expand</div>
+      <div class="card outlines-card" id="outlines-card">
+        <h3><span class="icon">🗓️</span> Exam outline versions</h3>
+        <p class="outline-status" id="outline-status" role="status" aria-live="polite">The outline in force is chosen from your exam date (Settings, "My exam date"), or today when no date is set.</p>
+        <div class="numbers-wrap">
+          <table class="numbers-table outlines-table">
+            <caption class="gs-sr-only">Domain weights in each exam outline version</caption>
+            <thead><tr><th scope="col">Domain</th><th scope="col" data-outline="2024">April 2024 outline<span class="outline-eff">from 15 April 2024</span></th><th scope="col" data-outline="2027">April 2027 outline<span class="outline-eff">from 15 April 2027</span></th></tr></thead>
+            <tbody>
+            <tr><th scope="row">1.0 <span data-domain-name="1.0">Networking Basics</span></th><td data-outline="2024">45%</td><td data-outline="2027">40%</td></tr>
+            <tr><th scope="row">2.0 <span data-domain-name="2.0">Security Basics</span></th><td data-outline="2024">55%</td><td data-outline="2027">60%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="outline-changes" data-outline="2027">
+          <h4 id="outline-changes-2027">What changes on 15 April 2027</h4>
+          <ul class="topic-list" aria-labelledby="outline-changes-2027">
+          <li><strong>Domain 2.0</strong> is renamed: Security Basics becomes Security Principles and Controls.</li>
+          <li><strong>Domain 1.0</strong> weight: 45% becomes 40%.</li>
+          <li><strong>Domain 2.0</strong> weight: 55% becomes 60%.</li>
+          <li><strong>Objective 1.2</strong>: Encrypted DNS (DNS over HTTPS) is named under common services.</li>
+          <li><strong>Objective 2.2</strong>: Passkeys are named as a phishing-resistant authentication factor.</li>
+          </ul>
+          <p class="outline-source"><a href="https://www.isc2.org/certifications" target="_blank" rel="noopener noreferrer">Source: April 2027 outline</a></p>
+        </div>
+      </div>
+      <div class="section-title">Exam Objectives — Click Any Domain to Expand</div>
       <div class="accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
           <div class="acc-left">
             <span class="acc-badge" style="background:rgba(0,146,184,0.12);color:var(--dtext-1,#00728f)">1.0</span>
-            <span>Networking Basics</span>
+            <span><span data-domain-name="1.0">Networking Basics</span></span>
             <span class="acc-pct">— 40–50% of exam</span>
           </div>
           <span class="acc-arrow">▶</span>
@@ -2250,7 +2407,7 @@
         <div class="accordion-body">
           <div class="accordion-body-inner">
             <div class="obj-block">
-              <div class="obj-num">Skill 1.1</div>
+              <div class="obj-num">Objective 1.1</div>
               <div class="obj-title">Explain how data moves across a network.</div>
               <div class="obj-cols">
                 <ul>
@@ -2260,7 +2417,7 @@
               </div>
             </div>
             <div class="obj-block">
-              <div class="obj-num">Skill 1.2</div>
+              <div class="obj-num">Objective 1.2</div>
               <div class="obj-title">Given a scenario, choose the right network service or port.</div>
               <div class="obj-cols">
                 <ul>
@@ -2276,7 +2433,7 @@
         <div class="accordion-header" onclick="toggleAccordion(this)">
           <div class="acc-left">
             <span class="acc-badge" style="background:rgba(123,45,142,0.12);color:#7b2d8e">2.0</span>
-            <span>Security Basics</span>
+            <span><span data-domain-name="2.0">Security Basics</span></span>
             <span class="acc-pct">— 55% of exam</span>
           </div>
           <span class="acc-arrow">▶</span>
@@ -2284,7 +2441,7 @@
         <div class="accordion-body">
           <div class="accordion-body-inner">
             <div class="obj-block">
-              <div class="obj-num">Skill 2.1</div>
+              <div class="obj-num">Objective 2.1</div>
               <div class="obj-title">Summarize core security principles.</div>
               <div class="obj-cols">
                 <ul>
@@ -2294,7 +2451,7 @@
               </div>
             </div>
             <div class="obj-block">
-              <div class="obj-num">Skill 2.2</div>
+              <div class="obj-num">Objective 2.2</div>
               <div class="obj-title">Given a scenario, apply basic security controls.</div>
               <div class="obj-cols">
                 <ul>
@@ -2309,16 +2466,18 @@
       <div class="card">
         <h3><span class="icon">📋</span> Exam Details</h3>
         <ul class="topic-list">
-          <li>Exam code EX0-001 (sample course shipped with the template)</li>
-          <li>Maximum of 30 questions: multiple-choice and performance-based</li>
-          <li>45 minutes</li>
+          <li>Exam code EX0-001 (ISC2-style sample course shipped with the template)</li>
+          <li>Computerized adaptive testing (CAT): 6 to 10 items in this sample, of which 2 are unscored pretest items</li>
+          <li>No going back: once you confirm an answer it cannot be reviewed or changed</li>
+          <li>Pass/fail result; failing candidates see Above / Near / Below proficiency for each domain</li>
         </ul>
       </div>
       <div class="card">
         <h3><span class="icon">💡</span> Exam Tips</h3>
         <ul class="topic-list">
           <li>Read the last sentence of the question first: it tells you what is being asked</li>
-          <li>Flag performance-based questions and return to them if you are short on time</li>
+          <li>Watch the qualifiers (BEST, FIRST, MOST, PRIMARY, LEAST): several options may be true, pick the one that answers the question</li>
+          <li>Think like a manager: protect people first, then follow policy and business goals before reaching for a technical fix</li>
         </ul>
       </div>
       <div class="card numbers-card" id="numbers-all">
@@ -2373,10 +2532,10 @@
         <p>Follow a packet from one computer to another and learn the services that make it work.</p>
       </div>
       <div class="card">
-        <h3><span class="icon">🎯</span> Exam Skills Covered</h3>
+        <h3><span class="icon">🎯</span> Exam Objectives Covered</h3>
         <ul class="topic-list">
-          <li><strong>Skill 1.1</strong> — Explain how data moves across a network.</li>
-          <li><strong>Skill 1.2</strong> — Given a scenario, choose the right network service or port.</li>
+          <li><strong>Objective 1.1</strong> — Explain how data moves across a network.</li>
+          <li><strong>Objective 1.2</strong> — Given a scenario, choose the right network service or port.</li>
         </ul>
       </div>
       <div class="card">
@@ -2457,8 +2616,8 @@
         </div>
       </div>
       <div class="card learn-labs-card" id="learnlabs-ch1">
-        <h3><span class="icon">🧑‍💻</span> Hands-on on Microsoft Learn</h3>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">Official exercises in your own Azure subscription. They open in a new tab.</p>
+        <h3><span class="icon">🧑‍💻</span> Hands-on practice</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">Hands-on exercises. They open in a new tab.</p>
         <ul class="topic-list learn-lab-list">
           <li><a href="https://learn.microsoft.com/training/modules/introduction-to-azure-virtual-networks/4-exercise-design-implement-virtual-network-azure" target="_blank" rel="noopener noreferrer">Exercise: Design and implement a virtual network in Azure</a> <span class="ll-min">(about 15 min)</span></li>
         </ul>
@@ -2501,10 +2660,10 @@
         <p>Learn the principles behind every security control and apply the most common ones.</p>
       </div>
       <div class="card">
-        <h3><span class="icon">🎯</span> Exam Skills Covered</h3>
+        <h3><span class="icon">🎯</span> Exam Objectives Covered</h3>
         <ul class="topic-list">
-          <li><strong>Skill 2.1</strong> — Summarize core security principles.</li>
-          <li><strong>Skill 2.2</strong> — Given a scenario, apply basic security controls.</li>
+          <li><strong>Objective 2.1</strong> — Summarize core security principles.</li>
+          <li><strong>Objective 2.2</strong> — Given a scenario, apply basic security controls.</li>
         </ul>
       </div>
       <div class="card">
@@ -2761,6 +2920,8 @@
 <script src="explanations.js"></script>
 <script src="quiz_data_full.js"></script><!-- full question bank (appends to QUIZ_BANK/EXPLANATIONS); a load failure is harmless, the base bank still works -->
 <script src="labs.js?v=24"></script>
+<script src="assets/cat-engine.js"></script><!-- isc2-template-v1: adaptive exam maths (window.SbCat) -->
+<script src="assets/journey.js"></script><!-- isc2-template-v1: certification journey maths (window.SbJourney) -->
 <script>
 // ===== ACRONYMS DATA =====
 /*@@BEGIN acronymsList@@*/
@@ -2884,12 +3045,13 @@ const acronymQuiz = [
 // ===== DATA =====
 /*@@BEGIN chapterTitles@@*/
 const chapterTitles = {
-  dashboard: 'Dashboard', domains: "Exam Skill areas", acronyms: 'Acronym Flashcards', terminology: 'Terminology', practiceQuiz: 'Practice Quiz',
+  dashboard: 'Dashboard', domains: "Exam Domains", acronyms: 'Acronym Flashcards', terminology: 'Terminology', practiceQuiz: 'Practice Quiz',
   ch1: "Ch 1: How Networks Move Data",
   ch2: "Ch 2: Security Fundamentals",
   'admin-qbank-dashboard': 'Question Bank', 'admin-qbank-import': 'Import Questions',
   'admin-qbank-review': 'Review Studio', 'admin-qbank-drafts': 'Draft Queue',
-  'admin-qbank-browse': 'Browse Question Bank'
+  'admin-qbank-browse': 'Browse Question Bank',
+  journey: 'Certification Journey'
 };
 /*@@END chapterTitles@@*/
 
@@ -3037,13 +3199,59 @@ function sbVocab(v) {
   const domains = v.domains || domain + 's', objectives = v.objectives || objective + 's';
   return { domain, domains, objective, objectives, domainLc: domain.toLowerCase(), domainsLc: domains.toLowerCase(), objectiveLc: objective.toLowerCase(), objectivesLc: objectives.toLowerCase() };
 }
-/** Exam scoring settings (course.config.js `exam.scoring`): 'percent' (default) or 'scaled' (Microsoft 1-1000, 700 to pass). */
+/** Exam scoring settings (course.config.js `exam.scoring`): 'percent' (default) or 'scaled' (Microsoft 1-1000, 700 to pass).
+ *  isc2-template-v1: 'isc2' = pass/fail with domain proficiency; passScaled of maxScaled is the passing standard, no score is given. */
 function sbScoring(exam) {
   exam = exam || {};
   const scaled = exam.scoring === 'scaled';
-  return { scaled, passScaled: scaled ? (exam.passScaled || 700) : null, maxScaled: scaled ? (exam.maxScaled || 1000) : null, passPct: exam.passPct };
+  const isc2 = exam.scoring === 'isc2';
+  return { scaled, isc2, passScaled: scaled || isc2 ? (exam.passScaled || 700) : null, maxScaled: scaled || isc2 ? (exam.maxScaled || 1000) : null, passPct: exam.passPct };
 }
 /* MS-V2-LOGIC-END */
+/* ISC2-LOGIC-BEGIN (isc2-template-v1 pure helpers, no DOM; sliced out and tested by tests/isc2-*.test.js) */
+/** Qualifier words in question stems (whole words, upper case only). MOST LIKELY is matched before MOST. */
+const SB_QUALIFIER_RE = /\b(MOST LIKELY|BEST|MOST|FIRST|PRIMARY|LEAST|NOT|EXCEPT|MAIN|GREATEST)\b/g;
+function sbEscText(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+/** Wrap qualifiers in already-escaped text. Escaped text has no tags and its entities are lower case, so nothing else can match. */
+function sbHighlightQualifiers(escaped) { return String(escaped).replace(SB_QUALIFIER_RE, '<mark class="qualifier">$1</mark>'); }
+/** A question stem as HTML: always escaped first, then (when on) qualifiers are highlighted. */
+function sbStemHtml(text, highlight) { const e = sbEscText(text); return highlight ? sbHighlightQualifiers(e) : e; }
+/** "Think like a manager" callout for an item's plain-text `manager` note ('' when there is none). */
+function sbManagerHtml(text) {
+  if (typeof text !== 'string' || !text.trim()) return '';
+  return `<div class="manager-callout" role="note"><span class="mc-title">🧭 Think like a manager</span><p>${sbEscText(text)}</p></div>`;
+}
+/** Manager-style item: it has a `manager` note or its stem uses a qualifier. */
+function sbIsManagerStyle(q) { return !!(q && ((typeof q.manager === 'string' && q.manager.trim()) || new RegExp(SB_QUALIFIER_RE.source).test(String(q.q || '')))); }
+/** The outline in force on `date` (YYYY-MM-DD; empty = `today`): the newest with effective <= date, else the earliest. */
+function sbActiveOutline(outlines, date, today) {
+  const list = (outlines || []).filter((o) => o && /^\d{4}-\d{2}-\d{2}$/.test(String(o.effective || ''))).slice().sort((a, b) => (a.effective < b.effective ? -1 : a.effective > b.effective ? 1 : 0));
+  if (!list.length) return null;
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? String(date) : String(today || '');
+  let cur = null;
+  list.forEach((o) => { if (o.effective <= d) cur = o; });
+  return cur || list[0];
+}
+/** Deck weights by domain name from an outline (weights keyed by domain id); null without an outline. */
+function sbOutlineWeights(outline, domains) {
+  if (!outline || !outline.weights || !Array.isArray(domains)) return null;
+  const out = {};
+  domains.forEach((d) => { const w = Number(outline.weights[d.id]); if (Number.isFinite(w)) out[d.name] = w; });
+  return Object.keys(out).length ? out : null;
+}
+/** Domain display name under an outline (its domainNames override), else the base name. */
+function sbOutlineDomainName(outline, domain) {
+  return (outline && outline.domainNames && domain && outline.domainNames[domain.id]) || (domain && domain.name) || '';
+}
+/** Linear practice exam proficiency (isc2 wording): percent right in a domain vs the readiness line, +-10 points = Near. */
+function sbLinearBand(pct, passPct) { return pct >= passPct + 10 ? 'Above' : pct < passPct - 10 ? 'Below' : 'Near'; }
+/** One saved adaptive-exam attempt for `${storagePrefix}_cat_history`. */
+function sbCatHistoryEntry(result, date, nameOf) {
+  const bands = {};
+  Object.keys((result && result.bands) || {}).forEach((d) => { bands[nameOf ? nameOf(d) : d] = result.bands[d].band; });
+  return { date: String(date), result: result.pass ? 'PASS' : 'FAIL', rule: result.rule, items: result.answered, minutes: Math.round((result.seconds || 0) / 6) / 10, bands };
+}
+/* ISC2-LOGIC-END */
 const VOCAB = sbVocab(COURSE.vocab);
 const SCORING = sbScoring(COURSE.exam);
 try { sbMigrateLegacyStorage(window.localStorage, COURSE.storagePrefix, COURSE.legacyStorage); } catch (e) { /* storage unavailable: nothing to carry over */ }
@@ -4335,7 +4543,10 @@ const SETTINGS_DEFAULTS = {
   theme:         'default',
   reduceMotion:  '0',
   boldText:      '0',
-  underlineLinks:'0'
+  underlineLinks:'0',
+  // isc2-template-v1: exam date picks the exam outline in force (empty = today); qualifier highlighting (course.config.js isc2)
+  examDate:      '',
+  highlightQualifiers: (COURSE.isc2 && COURSE.isc2.highlightQualifiers === false) ? '0' : '1'
 };
 
 const FONT_MAP = {
@@ -4394,6 +4605,14 @@ function syncSettingsUI(s) {
   if (togMotion) togMotion.checked = s.reduceMotion === '1';
   if (togBold)   togBold.checked   = s.boldText     === '1';
   if (togLinks)  togLinks.checked  = s.underlineLinks === '1';
+  // isc2-template-v1
+  const hasOutlines = Array.isArray(COURSE.outlines) && COURSE.outlines.length > 0, hasIsc2 = !!COURSE.isc2;
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+  show('set-exam-section', hasOutlines || hasIsc2);
+  show('set-exam-date-row', hasOutlines); show('set-exam-date-note', hasOutlines);
+  show('tog-qualifiers-row', hasIsc2);
+  const ed = document.getElementById('set-exam-date'); if (ed) ed.value = s.examDate || '';
+  const tq = document.getElementById('tog-qualifiers'); if (tq) tq.checked = s.highlightQualifiers === '1';
 }
 
 function setSetting(key, value) {
@@ -4402,6 +4621,7 @@ function setSetting(key, value) {
   saveSettings(s);
   applySettings(s);
   syncSettingsUI(s);
+  if (key === 'examDate' && typeof sbApplyOutline === 'function') sbApplyOutline();
   // Update slider label live
   if (key === 'lineHeight') {
     const el = document.getElementById('spacing-val');
@@ -4583,6 +4803,8 @@ function showPage(id, el, options = {}) {
   if (quizzes[id]) renderQuiz(id);
   // Practice Quiz page init
   if (id === 'practiceQuiz') { pqInit(); pqShowScreen('setup'); }
+  if (id === 'journey' && typeof renderJourney === 'function') renderJourney(); // isc2-template-v1
+  if (id === 'domains' && typeof sbApplyOutline === 'function') sbApplyOutline();
   // Terminology page init
   if (id === 'terminology') {
     const searchEl = document.getElementById('term-search-input');
@@ -4732,7 +4954,9 @@ function sbEscHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;')
 function learnLinksHtml(links) {
   const ok = (links || []).filter((l) => l && /^https:\/\//i.test(String(l.url || '')));
   if (!ok.length) return '';
-  return `<div class="learn-links"><h4>📘 Read on Microsoft Learn</h4><ul>${ok.map((l) => `<li><a href="${sbEscHtml(l.url)}" target="_blank" rel="noopener noreferrer">${sbEscHtml(l.title || l.url)}</a></li>`).join('')}</ul></div>`;
+  // isc2-template-v1: course.config.js links.label replaces the heading
+  const label = (typeof COURSE !== 'undefined' && COURSE.links && COURSE.links.label) || 'Read on Microsoft Learn';
+  return `<div class="learn-links"><h4>📘 ${sbEscHtml(label)}</h4><ul>${ok.map((l) => `<li><a href="${sbEscHtml(l.url)}" target="_blank" rel="noopener noreferrer">${sbEscHtml(l.title || l.url)}</a></li>`).join('')}</ul></div>`;
 }
 
 // ===== CHECK YOUR UNDERSTANDING (chapter knowledgeChecks, one list per topic) =====
@@ -4776,7 +5000,7 @@ function kcCheck(ch, ti, qi) {
     b.setAttribute('aria-disabled', 'true');
   });
   const chk = box.querySelector('.kc-check'); if (chk) chk.disabled = true;
-  fb.innerHTML = `<span class="${right ? 'kc-verdict-right' : 'kc-verdict-wrong'}">${right ? '✓ Correct.' : '✗ Not quite. The answer is ' + key.join(', ') + '.'}</span> ${sbEscHtml(it.explain || '')} <button type="button" class="btn btn-outline kc-check" onclick="kcReset('${ch}',${ti},${qi})">Try again</button>`;
+  fb.innerHTML = `<span class="${right ? 'kc-verdict-right' : 'kc-verdict-wrong'}">${right ? '✓ Correct.' : '✗ Not quite. The answer is ' + key.join(', ') + '.'}</span> ${sbEscHtml(it.explain || '')}${typeof sbManagerHtml === 'function' ? sbManagerHtml(it.manager) : ''} <button type="button" class="btn btn-outline kc-check" onclick="kcReset('${ch}',${ti},${qi})">Try again</button>`;
 }
 function kcReset(ch, ti, qi) {
   const box = document.getElementById(`kc-${ch}-${ti}-${qi}`);
@@ -4844,7 +5068,7 @@ const KNOWLEDGE_CHECKS = {
     ],
     [
       {
-        "q": "A host must reach a server on another network. Where does it send the packet first?",
+        "q": "A host must reach a server on another network. Where does it send the packet FIRST?",
         "opts": [
           [
             "A",
@@ -4864,7 +5088,8 @@ const KNOWLEDGE_CHECKS = {
           ]
         ],
         "ans": "C",
-        "explain": "Traffic for other networks goes to the default gateway, which routes it onward."
+        "explain": "Traffic for other networks goes to the default gateway, which routes it onward.",
+        "manager": "Follow the defined path before improvising: the documented route (the gateway) is the first step, as policy is before a workaround."
       }
     ]
   ]
@@ -5383,7 +5608,7 @@ const PQ_DOMAIN_WEIGHTS = {"Networking Basics":45,"Security Basics":55};
 // What learners see for each weight (the official range when meta.js gives one, else "<pct>%")
 const PQ_DOMAIN_WEIGHT_LABELS = {"Networking Basics":"40–50%","Security Basics":"55%"};
 // A practice-readiness line for the pass/fail verdict (Microsoft exams pass at a scaled 700 of 1000, which is not a percentage of questions right).
-const PQ_PRACTICE_PASS_PCT = 75;
+const PQ_PRACTICE_PASS_PCT = 70;
 // Domain -> chapters whose lessons cover it (used to link missed questions back to lessons)
 const PQ_DOMAIN_CHAPTERS = {"Networking Basics":["ch1"],"Security Basics":["ch2"]};
 const PQ_STATS_KEY = 'example_pq_stats';
@@ -5421,18 +5646,21 @@ function pqFilterBySource(pool, source, history) {
   if (source === 'unseen') return pool.filter(q => !isSeen(q));
   if (source === 'missed') return pool.filter(isMissed);
   if (source === 'unseenOrMissed') return pool.filter(q => isMissed(q) || !isSeen(q));
+  if (source === 'manager') return pool.filter(sbIsManagerStyle); // isc2-template-v1
   return pool;
 }
-/** Draw `total` questions from `pool` split across domains by weight (largest remainder; shortfalls go to domains with spare). */
-function pqWeightedSample(pool, total) {
+/** Draw `total` questions from `pool` split across domains by weight (largest remainder; shortfalls go to domains with spare).
+ *  isc2-template-v1: `weights` (by domain name) overrides PQ_DOMAIN_WEIGHTS, e.g. the exam outline in force (pqDeckWeights). */
+function pqWeightedSample(pool, total, weights) {
+  const PQ_DOMAIN_WEIGHTS_ = weights || PQ_DOMAIN_WEIGHTS;
   const byDom = {};
   PQ_TOPICS.forEach(t => { byDom[t] = pqShuffle(pool.filter(q => q.topic === t)); });
   const doms = PQ_TOPICS.filter(t => byDom[t].length);
   total = Math.min(total, doms.reduce((n,t) => n + byDom[t].length, 0));
-  const wsum = doms.reduce((n,t) => n + (PQ_DOMAIN_WEIGHTS[t] || 1), 0);
+  const wsum = doms.reduce((n,t) => n + (PQ_DOMAIN_WEIGHTS_[t] || 1), 0);
   const quota = {}; let given = 0;
   doms.forEach(t => {
-    const exact = total * (PQ_DOMAIN_WEIGHTS[t] || 1) / wsum;
+    const exact = total * (PQ_DOMAIN_WEIGHTS_[t] || 1) / wsum;
     quota[t] = { n: Math.min(Math.floor(exact), byDom[t].length), frac: exact - Math.floor(exact) };
     given += quota[t].n;
   });
@@ -5786,7 +6014,7 @@ function pqClearTopics() {
 }
 function pqUpdateMaxLabel() {
   const base = pqBasePool(), hist = pqLoadHistory();
-  ['all', 'unseen', 'missed', 'unseenOrMissed'].forEach(k => {
+  ['all', 'unseen', 'missed', 'unseenOrMissed', 'manager'].forEach(k => {
     const n = document.getElementById('pq-src-n-' + k);
     if (n) n.textContent = '(' + pqFilterBySource(base, k, hist).length + ')';
   });
@@ -5806,13 +6034,17 @@ function pqSetMode(m) {
 }
 
 function pqSetQuizType(type) {
+  if (type === 'cat' && !catEnabled()) type = 'exam';
   pqState.quizType = type;
   document.getElementById('pq-qtype-training').classList.toggle('selected', type === 'training');
   document.getElementById('pq-qtype-exam').classList.toggle('selected', type === 'exam');
+  const catBtn = document.getElementById('pq-qtype-cat'); if (catBtn) catBtn.classList.toggle('selected', type === 'cat');
   document.getElementById('pq-training-opts').style.display = type === 'training' ? 'block' : 'none';
   document.getElementById('pq-exam-opts').style.display = type === 'exam' ? 'block' : 'none';
+  const catOpts = document.getElementById('pq-cat-opts'); if (catOpts) catOpts.style.display = type === 'cat' ? 'block' : 'none';
+  if (type === 'cat') catRenderSetupInfo();
   const startBtn = document.getElementById('pq-start-btn');
-  if (startBtn) startBtn.textContent = type === 'exam' ? 'Start Exam ⏱️' : 'Start Training ▶';
+  if (startBtn) startBtn.textContent = type === 'cat' ? 'Start Adaptive Exam 🎯' : type === 'exam' ? 'Start Exam ⏱️' : 'Start Training ▶';
 }
 function pqSetCount(n) {
   pqState.count = n;
@@ -5837,7 +6069,7 @@ function pqLoadHistory() {
 }
 function pqSetSource(src) {
   pqState.source = src;
-  ['all', 'unseen', 'missed', 'unseenOrMissed'].forEach(k => {
+  ['all', 'unseen', 'missed', 'unseenOrMissed', 'manager'].forEach(k => {
     const b = document.getElementById('pq-src-' + k);
     if (b) b.classList.toggle('selected', k === src);
   });
@@ -5854,6 +6086,7 @@ function pqResetHistory() {
 }
 
 function pqStart() {
+  if (pqState.quizType === 'cat' && !pqState.forcedDeck) { catStart(); return; } // isc2-template-v1 adaptive exam
   const isExam = pqState.quizType === 'exam';
 
   let deck;
@@ -5861,7 +6094,7 @@ function pqStart() {
     deck = pqState.forcedDeck; pqState.forcedDeck = null; // retake of missed/flagged questions
   } else if (isExam) {
     // Exam mode: up to 90 questions from the whole bank, sampled by domain weight
-    deck = pqWeightedSample(QUIZ_BANK, Math.min(PQ_EXAM_MAX_Q, QUIZ_BANK.length));
+    deck = pqWeightedSample(QUIZ_BANK, Math.min(PQ_EXAM_MAX_Q, QUIZ_BANK.length), pqDeckWeights());
   } else {
     const inp = document.getElementById('pq-count-input');
     if (inp) pqState.count = Math.max(1, Math.min(parseInt(inp.value)||90, Math.max(1, QUIZ_BANK.length)));
@@ -5881,7 +6114,7 @@ function pqStart() {
     }
   }
   if (!deck.length) {
-    const why = { unseen: 'You have seen every question that matches these settings.', missed: 'No questions you got wrong match these settings.', unseenOrMissed: 'No unseen or wrong questions match these settings.' }[pqState.source];
+    const why = { unseen: 'You have seen every question that matches these settings.', missed: 'No questions you got wrong match these settings.', unseenOrMissed: 'No unseen or wrong questions match these settings.', manager: 'No manager-style questions match these settings.' }[pqState.source];
     alert((why ? why + ' ' : 'No questions match these settings. ') + 'Adjust the topics, counts, multi-select filter or "Questions to include".');
     return;
   }
@@ -5961,6 +6194,10 @@ function pqShowScreen(screen) {
   document.getElementById('pq-setup-screen').style.display = screen==='setup'?'block':'none';
   document.getElementById('pq-quiz-screen').style.display = screen==='quiz'?'block':'none';
   document.getElementById('pq-results-screen').style.display = screen==='results'?'block':'none';
+  // isc2-template-v1 adaptive exam screens; leaving a running adaptive exam abandons it
+  const cs = document.getElementById('cat-screen'); if (cs) cs.style.display = screen==='cat'?'block':'none';
+  const cr = document.getElementById('cat-results-screen'); if (cr) cr.style.display = screen==='catResults'?'block':'none';
+  if (screen !== 'cat' && typeof catState !== 'undefined' && catState && catState.timer) { clearInterval(catState.timer); catState.timer = null; }
   sbAskSync();
 }
 
@@ -5989,7 +6226,8 @@ function pqRenderQuestion() {
   document.getElementById('pq-live-score').textContent = `${pqState.score} / ${pqState.total}`;
   document.getElementById('pq-orig-num').textContent = q.num;
   document.getElementById('pq-topic-tag').textContent = q.topic;
-  document.getElementById('pq-question-text').textContent = q.q;
+  document.getElementById('pq-question-text').innerHTML = sbStemHtml(q.q, sbQualifiersOn()); // escaped; qualifiers optional (isc2-template-v1)
+  const mgrSlot = document.getElementById('pq-manager'); if (mgrSlot) mgrSlot.innerHTML = '';
 
   // Show embedded images if available
   const imgContainer = document.getElementById('pq-images');
@@ -6715,6 +6953,7 @@ function pqPaintAnswered(q, entry, fresh) {
           '<p style="color:var(--text-muted);font-size:13px;margin:0">No written explanation in the question bank for this item. Use the quick-learn section below if Ollama is running.</p>';
         document.getElementById('pq-exp-domain').textContent = '';
       }
+      const mgr = document.getElementById('pq-manager'); if (mgr) mgr.innerHTML = sbManagerHtml(q.manager); // isc2-template-v1
       expDiv.classList.add('show');
       if (fresh) pqRequestAiQuickLearn(q, selected, isCorrect, normalizedExp || baseExp);
     }
@@ -6768,7 +7007,11 @@ function pqShowResults() {
   document.getElementById('pq-results-summary').textContent =
     `You answered ${correct} of ${total} correctly (${pct}%) in ${m}:${s<10?'0':''}${s}` +
     (unanswered > 0 ? (isExam ? `; ${unanswered} unanswered counted as incorrect` : `; ${unanswered} skipped and not scored`) : '') + '. ' +
-    (SCORING.scaled
+    (SCORING.isc2
+      ? (isExam
+        ? `The ${PQ_PRACTICE_PASS_PCT}% PASS/NOT YET line is a practice readiness line. ISC2 reports pass/fail only, with no numeric score, so review the proficiency per ${VOCAB.domainLc} below.`
+        : `ISC2 reports pass/fail only, so use this score as a readiness signal: review the explanations below, especially for missed ${VOCAB.domainsLc}.`)
+      : SCORING.scaled
       ? (isExam
         ? `The ${PQ_PRACTICE_PASS_PCT}% PASS/NOT YET line is a practice readiness line, not a predicted exam score. Review the ${VOCAB.domainLc} breakdown below.`
         : `Use this score as a readiness signal: review the explanations below, especially for missed ${VOCAB.domainsLc}.`)
@@ -6777,8 +7020,10 @@ function pqShowResults() {
         : `The real exam reports pass/fail only, so use this score as a readiness signal: review the explanations below, especially for missed ${VOCAB.domainsLc}.`));
   const scoringNote = document.getElementById('pq-results-scoring-note');
   if (scoringNote) {
-    scoringNote.hidden = !SCORING.scaled;
-    scoringNote.textContent = SCORING.scaled
+    scoringNote.hidden = !(SCORING.scaled || SCORING.isc2);
+    scoringNote.textContent = SCORING.isc2
+      ? `About scoring: you got ${pct}% of these questions right. ISC2 reports a pass or fail result, not a score: ${SCORING.passScaled} out of ${SCORING.maxScaled} is the passing standard, and no numeric score is given. Candidates who fail see Above / Near / Below proficiency for each ${VOCAB.domainLc}. This app's PASS/NOT YET line (${PQ_PRACTICE_PASS_PCT}% correct) is only a practice readiness line.`
+      : SCORING.scaled
       ? `About scoring: you got ${pct}% of these questions right. Microsoft reports exam results as a scaled score from 1 to ${SCORING.maxScaled}, and you need ${SCORING.passScaled} to pass. A scaled score is not the percentage of questions answered correctly, so ${SCORING.passScaled} does not mean ${Math.round(SCORING.passScaled / SCORING.maxScaled * 100)}% right. This app's PASS/NOT YET line (${PQ_PRACTICE_PASS_PCT}% correct) is only a practice readiness line, not a predicted scaled score.`
       : '';
   }
@@ -6815,9 +7060,12 @@ function pqShowResults() {
     const color = PQ_TOPIC_COLORS[topic] || '#1a73e8';
     const textColor = (typeof PQ_TOPIC_TEXT_COLORS !== 'undefined' && PQ_TOPIC_TEXT_COLORS[topic]) || 'var(--primary-text)';
     const wlabel = (typeof PQ_DOMAIN_WEIGHT_LABELS !== 'undefined' && PQ_DOMAIN_WEIGHT_LABELS[topic]) || (PQ_DOMAIN_WEIGHTS[topic] + '%');
-    const wt = PQ_DOMAIN_WEIGHTS[topic] ? ` <span style="font-size:11px;color:var(--text-muted)">(${wlabel} of exam)</span>` : '';
+    // isc2-template-v1: with exam outline versions, the weight (and any renamed domain) of the outline in force
+    const ol = sbCurrentOutline(), ow = ol ? pqDeckWeights()[topic] : undefined;
+    const wt = PQ_DOMAIN_WEIGHTS[topic] ? ` <span style="font-size:11px;color:var(--text-muted)">(${ow !== undefined ? ow + '%' : wlabel} of exam)</span>` : '';
+    const band = isExam && SCORING.isc2 ? sbLinearBand(p, PQ_PRACTICE_PASS_PCT) : '';
     tbContainer.innerHTML += `<div class="pq-tb-item">
-      <div class="tb-topic">${topic}${wt}</div>
+      <div class="tb-topic">${ol ? sbEscText(sbDomainLabel(topic)) : topic}${wt}${band ? ` <span class="band-${band}">${band}</span>` : ''}</div>
       <div class="tb-score" style="color:${textColor}">${p}% <span style="font-size:13px;font-weight:500;color:var(--text-muted)">(${tc}/${t})</span></div>
       <div class="tb-bar"><div class="tb-fill" style="width:${p}%;background:${color}"></div></div>
     </div>`;
@@ -6849,21 +7097,22 @@ function pqShowResults() {
       const baseExp = (typeof EXPLANATIONS !== 'undefined') ? EXPLANATIONS[String(q.num)] : null;
       const normalizedExp = pqNormalizeExplanation(q, baseExp);
       const exp = pqFormatExplanationForDisplay(q, normalizedExp);
+      const mgrHtml = sbManagerHtml(q.manager); // isc2-template-v1
       const expHtml = exp ? `
         <div class="pq-review-exp" id="re-exp-${idx}">
           <div class="pq-exp-correct" style="margin-bottom:8px">
             <span class="pq-exp-label clabel">✅ Why correct</span>
             <div class="pq-exp-text">${exp.correct || ''}</div>
           </div>
-          <div class="pq-exp-domain">${exp.domain || ''}</div>
-        </div>` : '';
+          <div class="pq-exp-domain">${exp.domain || ''}</div>${mgrHtml}
+        </div>` : (mgrHtml ? `<div class="pq-review-exp" id="re-exp-${idx}">${mgrHtml}</div>` : '');
       return `<div class="pq-review-item ${c?'correct':'wrong'}">
         <div class="ri-header">
           <div class="ri-q">Q${q.num}: ${pqEscapeHtml(q.q.substring(0,120))}${q.q.length>120?'...':''}</div>
           <span class="ri-verdict">${flagged ? '🚩 ' : ''}${c ? '✅ Correct' : '❌ Wrong'}</span>
         </div>
         <div class="ri-ans">${pqAnsLine(q, selected, earned, max, true)}${c ? '' : ' &nbsp;|&nbsp; Review: ' + pqLessonLinks(q)}</div>
-        ${exp ? `<span class="pq-review-toggle" onclick="pqToggleReview(${idx})">▶ Show explanation</span>` : ''}
+        ${expHtml ? `<span class="pq-review-toggle" onclick="pqToggleReview(${idx})">▶ Show explanation</span>` : ''}
         ${expHtml}
       </div>`;
     }).join('');
@@ -7166,10 +7415,388 @@ function pqGoSetup() {
   pqShowScreen('setup');
 }
 
+// ===== isc2-template-v1 UI: exam outline versions, qualifiers, adaptive exam (CAT), certification journey =====
+// Everything here is driven by window.COURSE (course.config.js + meta.js); a course without these settings sees none of it.
+function sbQualifiersOn() { return !!COURSE.isc2 && loadSettings().highlightQualifiers === '1'; }
+function sbTodayIso() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function sbFmtDate(s) { return typeof SbJourney !== 'undefined' && SbJourney.valid(s) ? SbJourney.fmt(s) : String(s || ''); }
+/** The exam outline in force for the learner's exam date (Settings), or today; null when the course has no outlines. */
+function sbCurrentOutline() { return Array.isArray(COURSE.outlines) && COURSE.outlines.length ? sbActiveOutline(COURSE.outlines, loadSettings().examDate, sbTodayIso()) : null; }
+function sbDomainByName(name) { return (COURSE.domains || []).find(d => d.name === name) || null; }
+function sbDomainLabel(name) { const o = sbCurrentOutline(), d = sbDomainByName(name); return o && d ? sbOutlineDomainName(o, d) : name; }
+/** Deck weights by domain name: the outline in force, else the meta.js pct weights. */
+function pqDeckWeights() { return sbOutlineWeights(sbCurrentOutline(), COURSE.domains) || PQ_DOMAIN_WEIGHTS; }
+function catEnabled() { return !!(COURSE.exam && COURSE.exam.mode === 'cat' && typeof SbCat !== 'undefined'); }
+
+/** Exam Domains page: highlight the outline in force, show renamed domains and say which outline applies. */
+function sbApplyOutline() {
+  const o = sbCurrentOutline();
+  if (!o) return;
+  document.querySelectorAll('.outlines-table [data-outline]').forEach(el => {
+    const on = el.dataset.outline === o.id;
+    el.classList.toggle('outline-active', on);
+    if (el.tagName === 'TH') { if (on) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); }
+  });
+  document.querySelectorAll('.outline-changes').forEach(el => el.classList.toggle('outline-upcoming', el.dataset.outline === o.id && o.effective > sbTodayIso()));
+  document.querySelectorAll('[data-domain-name]').forEach(el => {
+    const d = (COURSE.domains || []).find(x => x.id === el.dataset.domainName);
+    if (d) el.textContent = sbOutlineDomainName(o, d);
+  });
+  // the exam-mode card's weights sentence follows the outline in force
+  const ws = (COURSE.domains || []).map(d => `${sbOutlineDomainName(o, d)} ${o.ranges && o.ranges[d.id] ? String(o.ranges[d.id]).replace(/%?$/, '%') : o.weights[d.id] + '%'}`).join(', ');
+  document.querySelectorAll('span[data-course="weightsSummary"]').forEach(el => { el.textContent = ws; });
+  const st = document.getElementById('outline-status');
+  if (st) {
+    const date = loadSettings().examDate;
+    st.textContent = date
+      ? `Your exam date: ${sbFmtDate(date)}. Outline in force on that date: ${o.label} (highlighted). Practice exam decks use its weights.`
+      : `No exam date set (Settings, "My exam date"). Outline in force today: ${o.label} (highlighted). Practice exam decks use its weights.`;
+  }
+}
+
+function sbIsc2Init() {
+  const nav = document.getElementById('nav-journey');
+  if (nav) nav.style.display = COURSE.certification ? '' : 'none';
+  const catBtn = document.getElementById('pq-qtype-cat');
+  if (catBtn) catBtn.style.display = catEnabled() ? '' : 'none';
+  const hasManager = !!COURSE.isc2 || (typeof QUIZ_BANK !== 'undefined' && QUIZ_BANK.some(q => typeof q.manager === 'string' && q.manager.trim()));
+  const mb = document.getElementById('pq-src-manager');
+  if (mb) mb.style.display = hasManager ? '' : 'none';
+  sbApplyOutline();
+}
+
+// ---------- Adaptive exam (CAT) ----------
+let catState = null;
+function catConfig() { return SbCat.config((COURSE.exam && COURSE.exam.cat) || {}); }
+function catHistoryKey() { return COURSE.storagePrefix + '_cat_history'; }
+function catLoadHistory() { try { const h = JSON.parse(localStorage.getItem(catHistoryKey()) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
+function catRenderSetupInfo() {
+  if (!catEnabled()) return;
+  const c = catConfig(), o = sbCurrentOutline();
+  const facts = document.getElementById('pq-cat-facts');
+  if (facts) facts.innerHTML = [
+    `${c.minItems} to ${c.maxItems} items in up to ${c.minutes} minutes; the time keeps running during breaks`,
+    `${c.pretestItems} of the first ${c.minItems} items are unscored pretest items (you cannot tell which)`,
+    'One item at a time: no going back, no flagging, no changing an answer',
+    `Ends when your estimated ability is clearly above or below the passing standard (${Math.round(c.confidence * 100)}% confidence), at ${c.maxItems} items, or when time runs out (fewer than ${c.minOperationalForResult} scored + ${c.pretestItems} pretest items answered is an automatic fail)`,
+    `Items follow the ${VOCAB.domainLc} weights${o ? ' of the ' + sbEscText(o.label) : ''}; difficulty adapts to your answers`,
+  ].map(t => `<li>${t}</li>`).join('');
+  const d = document.getElementById('pq-cat-desc');
+  if (d) d.textContent = `${c.minItems}–${c.maxItems} items · ${c.minutes} minutes · Items adapt to your answers · No going back · Pass/fail with proficiency per ${VOCAB.domainLc}.`;
+  const h = document.getElementById('pq-cat-history');
+  const list = catLoadHistory().slice(-5).reverse();
+  if (h) h.innerHTML = list.length ? `<div class="cat-history"><strong>Your recent adaptive exams</strong><ul>${list.map(e => `<li>${sbEscText(sbFmtDate(String(e.date).slice(0, 10)) || e.date)}: ${sbEscText(e.result)} after ${Number(e.items) || 0} items, ${Number(e.minutes) || 0} min (${sbEscText((SbCat.RULE_TEXT[e.rule] || e.rule || '').split(':')[0])})</li>`).join('')}</ul></div>` : '';
+}
+function catElapsed() { return catState ? Math.floor((Date.now() - catState.startedAt) / 1000) : 0; }
+function catStart() {
+  if (!catEnabled()) { alert('The adaptive exam is not available for this course.'); return; }
+  const cfg = catConfig();
+  const items = QUIZ_BANK.filter(q => PQ_TOPICS.includes(q.topic)).map(q => ({ id: q.num, domain: q.topic, b: SbCat.itemDifficulty(q), ref: q }));
+  if (!items.length) { alert('There are no practice questions for an adaptive exam.'); return; }
+  if (pqState.timer) { clearInterval(pqState.timer); pqState.timer = null; }
+  if (catState && catState.timer) clearInterval(catState.timer);
+  catState = { cfg, session: SbCat.createSession({ items, weights: pqDeckWeights(), config: cfg }), entries: [], selected: [], startedAt: Date.now(), timer: null, done: false };
+  catState.timer = setInterval(catTick, 1000);
+  pqShowScreen('cat');
+  catTick();
+  catRender();
+}
+function catTick() {
+  if (!catState || catState.done) return;
+  const left = catState.cfg.minutes * 60 - catElapsed();
+  const el = document.getElementById('cat-timer');
+  if (el) el.textContent = pqFmtClock(Math.max(0, left));
+  if (left <= 0) catFinish(catState.session.timeUp(catElapsed()));
+}
+function catRender() {
+  const S = catState.session, cur = S.next();
+  if (!cur) { catFinish(S.result); return; }
+  const q = cur.item.ref, n = S.log.length + 1, c = catState.cfg;
+  catState.selected = [];
+  document.getElementById('cat-counter').textContent = `Item ${n} (this exam ends between item ${c.minItems} and item ${c.maxItems})`;
+  document.getElementById('cat-live').textContent = `Item ${n}`;
+  document.getElementById('cat-topic').textContent = sbDomainLabel(q.topic);
+  const qt = document.getElementById('cat-question');
+  qt.innerHTML = sbStemHtml(q.q, sbQualifiersOn());
+  const img = document.getElementById('cat-images');
+  const qImages = (typeof QUESTION_IMAGES !== 'undefined' && QUESTION_IMAGES[q.num]) || [];
+  img.innerHTML = qImages.map(src => `<img src="${sbEscText(src)}" alt="Question reference image" style="max-width:100%;border-radius:8px;border:1px solid var(--border);background:#fff;padding:4px;display:block;margin:4px 0">`).join('');
+  img.style.display = qImages.length ? 'block' : 'none';
+  const ex = document.getElementById('cat-exhibit');
+  ex.textContent = q.exhibit || ''; ex.style.display = q.exhibit ? 'block' : 'none';
+  const box = document.getElementById('cat-options');
+  box.innerHTML = ''; box.classList.remove('pq-ix');
+  const handler = pqTypeHandler(q), need = pqRequiredCount(q);
+  const hint = document.getElementById('cat-hint');
+  if (handler) {
+    hint.style.display = 'none';
+    handler.render(q, box, () => catUpdateConfirm(q), null);
+  } else {
+    hint.style.display = need > 1 ? 'inline-block' : 'none';
+    hint.textContent = need > 1 ? `Select ${need} answers` : '';
+    q.opts.forEach(([letter, text]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pq-opt cat-opt'; b.dataset.letter = letter; b.setAttribute('aria-pressed', 'false');
+      const l = document.createElement('span'); l.className = 'opt-letter'; l.textContent = letter + '.';
+      const t = document.createElement('span'); t.textContent = text;
+      b.append(l, t);
+      b.onclick = () => catPick(q, letter, need);
+      box.appendChild(b);
+    });
+  }
+  catUpdateConfirm(q);
+  try { qt.focus({ preventScroll: false }); } catch (e) { /* focus is best effort */ }
+}
+function catPick(q, letter, need) {
+  const sel = catState.selected, i = sel.indexOf(letter);
+  if (need > 1) { if (i >= 0) sel.splice(i, 1); else if (sel.length < need) sel.push(letter); }
+  else { sel.length = 0; sel.push(letter); }
+  document.querySelectorAll('#cat-options .cat-opt').forEach(b => { const on = sel.includes(b.dataset.letter); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('selected', on); });
+  if (need > 1) document.getElementById('cat-hint').textContent = `Select ${need} answers (${sel.length} of ${need} chosen)`;
+  catUpdateConfirm(q);
+}
+function catUpdateConfirm(q) {
+  const h = pqTypeHandler(q), btn = document.getElementById('cat-confirm');
+  if (btn) btn.disabled = h ? !h.isComplete(q) : catState.selected.length !== pqRequiredCount(q);
+}
+function catConfirm() {
+  if (!catState || catState.done) return;
+  const cur = catState.session.current;
+  if (!cur) return;
+  const q = cur.item.ref, h = pqTypeHandler(q);
+  let correct, earned = 0, max = 1, response = null;
+  if (h) {
+    if (!h.isComplete(q)) return;
+    response = h.getResponse(q);
+    const sc = h.score(q, response, { exam: true });
+    max = sc.max || 1; correct = sc.earned >= max; earned = correct ? max : 0;
+  } else {
+    const key = pqResolvedCorrectLetters(q);
+    if (catState.selected.length !== key.length) return;
+    correct = key.every(l => catState.selected.includes(l)); earned = correct ? 1 : 0;
+  }
+  catState.entries.push({ q, pretest: cur.pretest, domain: cur.domain, correct, selected: catState.selected.slice(), response, earned, max });
+  const r = catState.session.answer(correct, catElapsed());
+  if (r) catFinish(r); else catRender();
+}
+function catEndNow() {
+  if (!catState || catState.done) return;
+  if (!confirm('End the exam now? It is scored as if the time had run out.')) return;
+  catState.endedEarly = true;
+  catFinish(catState.session.timeUp(catElapsed()));
+}
+function catFinish(r) {
+  if (!catState || catState.done || !r) return;
+  catState.done = true;
+  if (catState.timer) { clearInterval(catState.timer); catState.timer = null; }
+  catState.result = r;
+  const c = catState.cfg, mins = Math.floor(r.seconds / 60), secs = r.seconds % 60;
+  const time = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  pqShowScreen('catResults');
+  const title = document.getElementById('cat-result-title');
+  title.textContent = `Adaptive exam result: ${r.pass ? 'PASS' : 'FAIL'} (simulation)`;
+  const ruleText = catState.endedEarly ? 'You ended the exam early, so it was scored as if the time had run out.' : (SbCat.RULE_TEXT[r.rule] || r.rule) + '.';
+  document.getElementById('cat-result-summary').textContent = `${ruleText} You answered ${r.answered} items (${r.operational} scored, ${r.pretest} unscored pretest) in ${time}.`
+    + (r.incomplete ? ` Fewer than ${c.minOperationalForResult} scored and ${c.pretestItems} pretest items were answered when time ran out, which is an automatic fail.` : '')
+    + (r.rule === 'time' && !r.incomplete ? ` With time run out, the result depends on whether your estimate stayed above the passing standard over the last ${c.minOperationalForResult} scored items.` : '');
+  document.getElementById('cat-result-meta').innerHTML = `
+    <div><div class="label">Result</div><div class="value">${r.pass ? 'PASS' : 'FAIL'}</div></div>
+    <div><div class="label">Items</div><div class="value">${r.answered}</div></div>
+    <div><div class="label">Scored</div><div class="value">${r.operational}</div></div>
+    <div><div class="label">Time</div><div class="value">${time}</div></div>`;
+  document.getElementById('cat-scoring-note').textContent = SCORING.isc2
+    ? `About scoring: ISC2 reports a pass or fail result, not a score. ${SCORING.passScaled} out of ${SCORING.maxScaled} is the passing standard, and no numeric score is given; candidates who fail see Above / Near / Below proficiency for each ${VOCAB.domainLc}. This simulation estimates your ability with a Rasch (one-parameter) model from this app's items. It is not ISC2's item pool or algorithm.`
+    : `About scoring: this simulation estimates your ability with a Rasch (one-parameter) model from this app's items and reports pass or fail against the passing point. It is not the exam provider's item pool or algorithm.`;
+  const doms = (COURSE.domains || []).map(d => d.name).filter(n => r.bands[n]).concat(Object.keys(r.bands).filter(n => !(COURSE.domains || []).some(d => d.name === n)));
+  document.getElementById('cat-bands').innerHTML = `<table class="cat-bands"><caption class="gs-sr-only">Proficiency by ${sbEscText(VOCAB.domainLc)}</caption><thead><tr><th scope="col">${sbEscText(VOCAB.domain)}</th><th scope="col">Proficiency</th><th scope="col">Scored items</th></tr></thead><tbody>${doms.map(n => {
+    const b = r.bands[n];
+    return `<tr><th scope="row">${sbEscText(sbDomainLabel(n))}</th><td><span class="band-${b.band}">${b.band}</span>${b.n ? '' : ' <span style="color:var(--text-muted)">(no scored items)</span>'}</td><td>${b.n}</td></tr>`;
+  }).join('')}</tbody></table>`;
+  document.getElementById('cat-band-note').textContent = `How the bands work: each ${VOCAB.domainLc}'s ability is estimated from its scored items only (with its own standard error, SE). Above means the estimate is more than half an SE above the passing point, Below more than half an SE below it, Near anything in between. Few items give a wide SE, so expect Near.`
+    + (r.borrowed && r.borrowed.length ? ' ' + r.borrowed.map(x => `The bank ran out of ${sbDomainLabel(x.from)} items, so ${x.count} item${x.count === 1 ? '' : 's'} came from ${sbDomainLabel(x.to)} instead.`).join(' ') : '');
+  // review
+  document.getElementById('cat-review-count').textContent = `(${catState.entries.length} items)`;
+  document.getElementById('cat-review-list').innerHTML = catState.entries.map((e, i) => {
+    const q = e.q;
+    const exp = pqFormatExplanationForDisplay(q, pqNormalizeExplanation(q, (typeof EXPLANATIONS !== 'undefined') ? EXPLANATIONS[String(q.num)] : null));
+    const mgr = sbManagerHtml(q.manager);
+    const body = (exp ? `<div class="pq-exp-correct" style="margin-bottom:8px"><span class="pq-exp-label clabel">✅ Why correct</span><div class="pq-exp-text">${exp.correct || ''}</div></div>` : '') + mgr;
+    return `<div class="pq-review-item ${e.correct ? 'correct' : 'wrong'}">
+      <div class="ri-header"><div class="ri-q">Item ${i + 1} (Q${q.num}): ${sbEscText(q.q.substring(0, 120))}${q.q.length > 120 ? '...' : ''}</div>
+      <span class="ri-verdict">${e.pretest ? 'Pretest (unscored) · ' : ''}${e.correct ? '✅ Correct' : '❌ Wrong'}</span></div>
+      <div class="ri-ans">${pqAnsLine(q, e.selected, e.earned, e.max, true)}</div>
+      ${body ? `<button type="button" class="pq-review-toggle" aria-expanded="false" aria-controls="cat-exp-${i}" onclick="catToggleReview(${i}, this)" style="background:none;border:0;padding:0;font:inherit">▶ Show explanation</button><div class="pq-review-exp" id="cat-exp-${i}">${body}</div>` : ''}
+    </div>`;
+  }).join('');
+  // history
+  try {
+    const hist = catLoadHistory();
+    hist.push(sbCatHistoryEntry(r, new Date().toISOString(), n => n));
+    localStorage.setItem(catHistoryKey(), JSON.stringify(hist.slice(-50)));
+  } catch (e) { /* storage full or blocked: the result is still on screen */ }
+  try { title.focus(); } catch (e) {}
+}
+function catToggleReview(i, btn) {
+  const d = document.getElementById('cat-exp-' + i);
+  if (!d) return;
+  const open = !d.classList.contains('show');
+  d.classList.toggle('show', open);
+  if (btn) { btn.textContent = open ? '▼ Hide explanation' : '▶ Show explanation'; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+}
+
+// ---------- Certification journey (course.config.js certification; maths in assets/journey.js) ----------
+function jrKey() { return COURSE.storagePrefix + '_journey'; }
+function jrLoad() {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(jrKey()) || '{}') || {}; } catch (e) { d = {}; }
+  d.jobs = Array.isArray(d.jobs) ? d.jobs : []; d.checklist = d.checklist || {}; d.attempts = Array.isArray(d.attempts) ? d.attempts : [];
+  d.cpe = d.cpe || {}; d.cpe.entries = Array.isArray(d.cpe.entries) ? d.cpe.entries : [];
+  return d;
+}
+function jrSave(d) { try { localStorage.setItem(jrKey(), JSON.stringify(d)); } catch (e) {} }
+function jrDownload(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const JR_STEPS = ['Pass the exam', 'Find an endorser who holds an active certification from the same body (or ask the certification body to endorse you)', 'Submit the online endorsement application with your work history', 'Answer any audit request for proof of experience', 'Pay the first annual maintenance fee once you are approved'];
+function renderJourney() {
+  const root = document.getElementById('journey-root');
+  if (!root || typeof SbJourney === 'undefined') return;
+  const C = COURSE.certification;
+  if (!C) { root.innerHTML = '<p>This course has no certification journey.</p>'; return; }
+  const R = SbJourney.rules(C), d = jrLoad(), E = sbEscText, today = sbTodayIso();
+  const doms = COURSE.domains || [];
+  const exp = SbJourney.experience(d.jobs, C, { waiver: !!d.waiver, asOf: today });
+  const pass = SbJourney.valid(d.passDate) ? d.passDate : '';
+  const steps = Array.isArray(C.endorsementSteps) && C.endorsementSteps.length ? C.endorsementSteps : JR_STEPS;
+  const cpe = SbJourney.cpeSummary(d.cpe.entries, C, d.cpe.cycleStart, today);
+  const rt = SbJourney.retakePlan(d.attempts, C, today);
+  const domName = id => { const x = doms.find(y => y.id === id); return x ? `${x.id} ${x.name}` : id; };
+  const pctBar = (n, of) => `<div class="jr-meter" role="img" aria-label="${Math.round(Math.min(100, of ? n / of * 100 : 0))}%"><div style="width:${Math.min(100, of ? n / of * 100 : 0)}%"></div></div>`;
+  const sources = (C.sources || []).map(s => `<li><a href="${E(s.url)}" target="_blank" rel="noopener noreferrer">${E(s.title)}</a></li>`).join('');
+  root.innerHTML = `
+  <div class="card">
+    <h3><span class="icon">📚</span> Rules and sources</h3>
+    <p style="font-size:13px">${C.title ? E(C.title) + '. ' : ''}${C.checked ? `Rules checked on ${E(sbFmtDate(C.checked))}. ` : ''}Always confirm on the official pages before you rely on a date.</p>
+    ${sources ? `<ul class="jr-sources">${sources}</ul>` : ''}
+  </div>
+  <section class="card" aria-labelledby="jr-exp-h">
+    <h3 id="jr-exp-h"><span class="icon">🧮</span> Experience calculator</h3>
+    <p style="font-size:13px;color:var(--text-muted)">You need ${R.experienceYears} years of paid work in at least ${R.domainsRequired} ${E(VOCAB.domainsLc)}. Full time is ${R.fullTimeHoursPerWeek}+ hours a week; part time (${R.partTimeMinHours}–${R.partTimeMaxHours} hours a week) counts by hours, ${R.hoursPerYear} hours = 12 months. Overlapping jobs are not counted twice. A degree or an approved credential can waive ${R.waiverYears} year${R.waiverYears === 1 ? '' : 's'} (only one waiver counts).</p>
+    <form class="jr-grid" onsubmit="jrAddJob(event)">
+      <label>Job title<input id="jr-job-title" required maxlength="120"></label>
+      <label>Start<input type="date" id="jr-job-start" required></label>
+      <label>End (empty = still there)<input type="date" id="jr-job-end"></label>
+      <label>Hours per week<input type="number" id="jr-job-hours" min="1" max="80" value="40" required></label>
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="jr-job-intern"> Internship</label>
+      <fieldset style="grid-column:1/-1;border:0;padding:0"><legend style="font-size:13px;font-weight:600">${E(VOCAB.domains)} covered</legend>
+        ${doms.map(x => `<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0;font-weight:400"><input type="checkbox" class="jr-job-dom" value="${E(x.id)}"> ${E(x.id)} ${E(x.name)}</label>`).join('')}
+      </fieldset>
+      <div><button class="btn btn-primary" type="submit">Add job</button></div>
+    </form>
+    ${d.jobs.length ? `<table class="jr-table"><caption class="gs-sr-only">Jobs</caption><thead><tr><th scope="col">Job</th><th scope="col">Dates</th><th scope="col">Hours/week</th><th scope="col">${E(VOCAB.domains)}</th><th scope="col"><span class="gs-sr-only">Remove</span></th></tr></thead><tbody>${d.jobs.map((j, i) => `<tr><td>${E(j.title)}${j.internship ? ' (internship: keep proof on the organization\'s letterhead)' : ''}</td><td>${E(sbFmtDate(j.start))} – ${j.end ? E(sbFmtDate(j.end)) : 'now'}</td><td>${Number(j.hoursPerWeek) || 0}${Number(j.hoursPerWeek) < R.partTimeMinHours ? ' (does not count)' : ''}</td><td>${(j.domains || []).map(x => E(domName(x))).join(', ')}</td><td><button type="button" class="btn btn-outline" style="font-size:12px;padding:4px 10px" onclick="jrRemove('jobs',${i})" aria-label="Remove ${E(j.title)}">Remove</button></td></tr>`).join('')}</tbody></table>` : ''}
+    <label class="jr-check"><input type="checkbox" id="jr-waiver" ${d.waiver ? 'checked' : ''} onchange="jrSet('waiver', this.checked)"> <span>I hold a qualifying degree or credential for the ${R.waiverYears}-year waiver${(C.waiverCredentials || []).length ? ': ' + C.waiverCredentials.map(E).join('; ') : ''}</span></label>
+    <div class="jr-result" role="status" aria-live="polite">Credited: <strong>${exp.months} months</strong> of ${exp.needMonths} needed${exp.waiverMonths ? ` (${exp.requiredMonths} minus a ${exp.waiverMonths}-month waiver)` : ''}. ${E(VOCAB.domains)} covered: ${exp.domainsCovered.length} of ${exp.domainsRequired}. ${pctBar(exp.months, exp.needMonths)}
+      ${exp.eligible ? '<strong>Eligible:</strong> you meet the experience requirement.' : `<strong>Not yet:</strong> ${exp.shortMonths ? exp.shortMonths + ' months short' : ''}${exp.shortMonths && exp.domainsCovered.length < exp.domainsRequired ? ' and ' : ''}${exp.domainsCovered.length < exp.domainsRequired ? `${exp.domainsRequired - exp.domainsCovered.length} more ${E(VOCAB.domainLc)} needed` : ''}. Associate path: pass the exam, then finish the experience by ${pass ? E(sbFmtDate(SbJourney.associateDeadline(pass, C))) : `${R.associateYears} years after your pass date`}.`}
+    </div>
+  </section>
+  <section class="card" aria-labelledby="jr-end-h">
+    <h3 id="jr-end-h"><span class="icon">✅</span> Endorsement checklist</h3>
+    <div class="jr-field" style="max-width:240px"><label for="jr-pass">Exam pass date</label><input type="date" id="jr-pass" value="${E(pass)}" onchange="jrSet('passDate', this.value)"></div>
+    <p class="jr-result">${pass ? `Complete the endorsement by <strong>${E(sbFmtDate(SbJourney.endorsementDeadline(pass, C)))}</strong> (${R.endorsementMonths} months after passing; ${Math.max(0, SbJourney.daysBetween(today, SbJourney.endorsementDeadline(pass, C)))} days from today).` : `Enter your pass date: the endorsement must be completed within ${R.endorsementMonths} months of it.`}</p>
+    ${steps.map((t, i) => `<label class="jr-check"><input type="checkbox" ${d.checklist[i] ? 'checked' : ''} onchange="jrCheck(${i}, this.checked)"> <span>${E(t)}</span></label>`).join('')}
+  </section>
+  <section class="card" aria-labelledby="jr-cpe-h">
+    <h3 id="jr-cpe-h"><span class="icon">🎓</span> CPE tracker</h3>
+    <p style="font-size:13px;color:var(--text-muted)">${R.cpe.total} CPE credits per ${R.cpe.cycleYears}-year cycle, at least ${R.cpe.groupAMin} in Group A (Group B counts for up to ${cpe.groupBMax}).${R.cpe.amf ? ` Annual maintenance fee: US$${E(R.cpe.amf)}.` : ''}</p>
+    <div class="jr-field" style="max-width:240px"><label for="jr-cycle">Cycle start date</label><input type="date" id="jr-cycle" value="${E(d.cpe.cycleStart || '')}" onchange="jrSetCycle(this.value)"></div>
+    <form class="jr-grid" onsubmit="jrAddCpe(event)">
+      <label>Date<input type="date" id="jr-cpe-date" required></label>
+      <label>Activity<input id="jr-cpe-act" required maxlength="200"></label>
+      <label>Group<select id="jr-cpe-group"><option value="A">Group A (security)</option><option value="B">Group B (professional development)</option></select></label>
+      <label>Credits<input type="number" id="jr-cpe-cr" min="0.25" step="0.25" value="1" required></label>
+      <label>Note<input id="jr-cpe-note" maxlength="500"></label>
+      <div><button class="btn btn-primary" type="submit">Add CPE</button></div>
+    </form>
+    ${d.cpe.entries.length ? `<table class="jr-table"><caption class="gs-sr-only">CPE entries</caption><thead><tr><th scope="col">Date</th><th scope="col">Activity</th><th scope="col">Group</th><th scope="col">Credits</th><th scope="col">Note</th><th scope="col"><span class="gs-sr-only">Remove</span></th></tr></thead><tbody>${d.cpe.entries.map((e, i) => `<tr><td>${E(e.date)}</td><td>${E(e.activity)}</td><td>${E(e.group)}</td><td>${Number(e.credits) || 0}</td><td>${E(e.note || '')}</td><td><button type="button" class="btn btn-outline" style="font-size:12px;padding:4px 10px" onclick="jrRemove('cpe',${i})" aria-label="Remove CPE entry ${i + 1}">Remove</button></td></tr>`).join('')}</tbody></table>` : ''}
+    <div class="jr-result" role="status" aria-live="polite">Counted: <strong>${cpe.total} of ${cpe.required}</strong> (Group A ${cpe.groupA} of at least ${cpe.groupAMin}; Group B ${cpe.groupB}${cpe.groupB > cpe.groupBCounted ? `, ${cpe.groupBCounted} counted` : ''}). ${pctBar(cpe.total, cpe.required)}
+      ${cpe.complete ? 'Cycle requirement met.' : `${cpe.remaining} credits to go${cpe.groupARemaining ? `, ${cpe.groupARemaining} of them Group A` : ''}.`}
+      ${cpe.cycleStart ? ` Cycle: ${E(sbFmtDate(cpe.cycleStart))} – ${E(sbFmtDate(cpe.cycleEnd))} (${cpe.daysLeft} days left).${cpe.amf ? ` Next annual maintenance fee due about ${E(sbFmtDate(cpe.nextAmfDue))}.` : ''}` : ' Set the cycle start date to see the deadline.'}${cpe.skipped ? ` ${cpe.skipped} entr${cpe.skipped === 1 ? 'y is' : 'ies are'} outside this cycle and not counted.` : ''}
+    </div>
+    <div class="jr-actions">
+      <button type="button" class="btn btn-outline" onclick="jrExport('json')">Export JSON</button>
+      <button type="button" class="btn btn-outline" onclick="jrExport('csv')">Export CSV</button>
+      <label class="btn btn-outline" style="cursor:pointer">Import JSON<input type="file" accept="application/json,.json" style="display:none" onchange="jrImport(this)"></label>
+      <span id="jr-cpe-status" role="status" aria-live="polite" style="font-size:13px"></span>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="jr-rt-h">
+    <h3 id="jr-rt-h"><span class="icon">🔁</span> Retake planner</h3>
+    <p style="font-size:13px;color:var(--text-muted)">After a failed attempt wait ${R.retake.waits.map((w, i) => `${w} days after attempt ${i + 1}`).join(', ')}${R.retake.waits.length ? ' (and the last wait after later attempts)' : ''}. At most ${R.retake.maxPer12Months} attempts in any 12 months.</p>
+    <form class="jr-grid" onsubmit="jrAddAttempt(event)">
+      <label>Attempt date<input type="date" id="jr-att" required></label>
+      <div><button class="btn btn-primary" type="submit">Add attempt</button></div>
+    </form>
+    ${d.attempts.length ? `<ul class="topic-list">${d.attempts.slice().sort().map(a => `<li>${E(sbFmtDate(a))} <button type="button" class="btn btn-outline" style="font-size:12px;padding:2px 8px" onclick="jrRemoveAttempt('${E(a)}')" aria-label="Remove attempt on ${E(sbFmtDate(a))}">Remove</button></li>`).join('')}</ul>` : ''}
+    <div class="jr-result" role="status" aria-live="polite">${d.attempts.length ? `Earliest next attempt: <strong>${E(sbFmtDate(rt.earliest))}</strong> (wait ${rt.wait} days after your last attempt). Attempts left in the 12 months up to that date: ${rt.attemptsLeft}.` : `No attempts recorded: you can book any date. Up to ${R.retake.maxPer12Months} attempts fit in 12 months.`}</div>
+  </section>`;
+}
+function jrSet(k, v) { const d = jrLoad(); d[k] = v; jrSave(d); renderJourney(); }
+function jrCheck(i, on) { const d = jrLoad(); d.checklist[i] = !!on; jrSave(d); }
+function jrSetCycle(v) { const d = jrLoad(); d.cpe.cycleStart = v; jrSave(d); renderJourney(); }
+function jrAddJob(ev) {
+  ev.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const job = { title: v('jr-job-title'), start: v('jr-job-start'), end: v('jr-job-end'), hoursPerWeek: Number(v('jr-job-hours')) || 0, internship: document.getElementById('jr-job-intern').checked, domains: [...document.querySelectorAll('.jr-job-dom:checked')].map(x => x.value) };
+  if (!job.title || !SbJourney.valid(job.start) || (job.end && (!SbJourney.valid(job.end) || job.end < job.start))) { alert('Enter a title, a start date and an end date on or after it (or leave the end empty).'); return; }
+  const d = jrLoad(); d.jobs.push(job); jrSave(d); renderJourney();
+}
+function jrAddCpe(ev) {
+  ev.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const e = { date: v('jr-cpe-date'), activity: v('jr-cpe-act'), group: v('jr-cpe-group') === 'B' ? 'B' : 'A', credits: Number(v('jr-cpe-cr')) || 0, note: v('jr-cpe-note') };
+  if (!SbJourney.valid(e.date) || !e.activity || !(e.credits > 0)) { alert('Enter a date, an activity and a positive number of credits.'); return; }
+  const d = jrLoad(); d.cpe.entries.push(e); d.cpe.entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)); jrSave(d); renderJourney();
+}
+function jrAddAttempt(ev) {
+  ev.preventDefault();
+  const a = document.getElementById('jr-att').value;
+  if (!SbJourney.valid(a)) return;
+  const d = jrLoad(); if (!d.attempts.includes(a)) d.attempts.push(a); jrSave(d); renderJourney();
+}
+function jrRemoveAttempt(a) { const d = jrLoad(); d.attempts = d.attempts.filter(x => x !== a); jrSave(d); renderJourney(); }
+function jrRemove(kind, i) { const d = jrLoad(); if (kind === 'jobs') d.jobs.splice(i, 1); else d.cpe.entries.splice(i, 1); jrSave(d); renderJourney(); }
+function jrExport(fmt) {
+  const d = jrLoad(), name = COURSE.storagePrefix + '-cpe';
+  if (fmt === 'csv') jrDownload(name + '.csv', SbJourney.cpeToCsv(d.cpe.entries), 'text/csv');
+  else jrDownload(name + '.json', JSON.stringify({ cycleStart: d.cpe.cycleStart || '', entries: d.cpe.entries }, null, 2), 'application/json');
+}
+function jrImport(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const st = () => document.getElementById('jr-cpe-status');
+  f.text().then(text => {
+    const entries = SbJourney.cpeFromJson(text);
+    let cycle = '';
+    try { const raw = JSON.parse(text); if (raw && SbJourney.valid(raw.cycleStart)) cycle = raw.cycleStart; } catch (e) {}
+    const d = jrLoad();
+    const seen = new Set(d.cpe.entries.map(e => JSON.stringify([e.date, e.activity, e.group, e.credits])));
+    let added = 0;
+    entries.forEach(e => { const k = JSON.stringify([e.date, e.activity, e.group, e.credits]); if (!seen.has(k)) { seen.add(k); d.cpe.entries.push(e); added++; } });
+    if (cycle && !d.cpe.cycleStart) d.cpe.cycleStart = cycle;
+    d.cpe.entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    jrSave(d); renderJourney();
+    const s = st(); if (s) s.textContent = `Imported ${added} new entr${added === 1 ? 'y' : 'ies'}.`;
+  }).catch(err => { const s = st(); if (s) s.textContent = 'Import failed: ' + (err && err.message ? err.message : 'not a CPE export'); });
+  input.value = '';
+}
+
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', () => {
   // Apply saved accessibility settings first
   applySettings(loadSettings());
+  sbIsc2Init(); // isc2-template-v1: journey link, adaptive exam mode, manager filter, outline in force
   syncSidebarNavHrefs();
 
   updateProgressUI();           // also calls renderDashboardActionCenter()

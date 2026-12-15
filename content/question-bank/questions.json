@@ -1,7 +1,7 @@
 [
   {
     "num": 1,
-    "q": "Users report that https://intranet.example.com does not load, but https://10.0.0.15 (the same server) works. Which service should the technician troubleshoot?",
+    "q": "Users report that https://intranet.example.com does not load, but https://10.0.0.15 (the same server) works. Which service should the technician troubleshoot FIRST?",
     "opts": [
       [
         "A",
@@ -21,7 +21,9 @@
       ]
     ],
     "ans": "C",
-    "topic": "Networking Basics"
+    "topic": "Networking Basics",
+    "diff": -1,
+    "obj": "1.2"
   },
   {
     "num": 2,
@@ -45,7 +47,9 @@
       ]
     ],
     "ans": "A",
-    "topic": "Networking Basics"
+    "topic": "Networking Basics",
+    "diff": -1,
+    "obj": "1.2"
   },
   {
     "num": 3,
@@ -69,7 +73,13 @@
       ]
     ],
     "ans": "D",
-    "topic": "Networking Basics"
+    "topic": "Networking Basics",
+    "diff": 0,
+    "manager": "Diagnose before you act: a self-assigned address points to the service that hands out addresses, so check that service before replacing hardware or changing the network.",
+    "obj": [
+      "1.1",
+      "1.2"
+    ]
   },
   {
     "num": 4,
@@ -93,7 +103,9 @@
       ]
     ],
     "ans": "B",
-    "topic": "Networking Basics"
+    "topic": "Networking Basics",
+    "diff": 0,
+    "obj": "1.1"
   },
   {
     "num": 5,
@@ -117,11 +129,13 @@
       ]
     ],
     "ans": "AC",
-    "topic": "Networking Basics"
+    "topic": "Networking Basics",
+    "diff": 1,
+    "obj": "1.1"
   },
   {
     "num": 6,
-    "q": "A company must make sure that stolen laptops do not expose customer files. Which control best meets this requirement?",
+    "q": "A company must make sure that stolen laptops do not expose customer files. Which control BEST meets this requirement?",
     "opts": [
       [
         "A",
@@ -141,7 +155,10 @@
       ]
     ],
     "ans": "A",
-    "topic": "Security Basics"
+    "topic": "Security Basics",
+    "diff": 0,
+    "manager": "Start from the business risk: the asset at risk is customer data on lost devices, so pick the control that protects that data, not the device or the network.",
+    "obj": "2.2"
   },
   {
     "num": 7,
@@ -165,11 +182,13 @@
       ]
     ],
     "ans": "B",
-    "topic": "Security Basics"
+    "topic": "Security Basics",
+    "diff": -1,
+    "obj": "2.2"
   },
   {
     "num": 8,
-    "q": "A help desk technician has full domain administrator rights but only needs to reset user passwords. Which principle does this violate?",
+    "q": "A help desk technician has full domain administrator rights but only needs to reset user passwords. Which principle does this MOST directly violate?",
     "opts": [
       [
         "A",
@@ -189,7 +208,10 @@
       ]
     ],
     "ans": "D",
-    "topic": "Security Basics"
+    "topic": "Security Basics",
+    "diff": 0,
+    "manager": "A manager fixes the policy gap, not just the account: grant access by job need and review it, so the same over-provisioning does not happen again.",
+    "obj": "2.1"
   },
   {
     "num": 9,
@@ -213,6 +235,8 @@
       ]
     ],
     "ans": "C",
-    "topic": "Security Basics"
+    "topic": "Security Basics",
+    "diff": 1,
+    "obj": "2.2"
   }
 ]

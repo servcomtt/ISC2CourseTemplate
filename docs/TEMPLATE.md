@@ -1,7 +1,10 @@
 # Study Buddy course template
 
-`MSCourseTemplate` is the master copy of the code every Microsoft Study Buddy app shares (the **engine**). Each course
-folder (AI-103, SC-200, …) holds its own **content and settings** and gets the engine by syncing from here.
+`ISC2CourseTemplate` (H:\COURSES\ISC2\ISC2CourseTemplate, github.com/servcomtt/ISC2CourseTemplate) is the master copy of
+the code every ISC2 Study Buddy app shares (the **engine**). Each course folder (CISSP, later CC, SSCP, CCSP) holds its own
+**content and settings** and gets the engine by syncing from here. It was forked from MSCourseTemplate at ms-template-v9
+(tag `ms-template-v9-fork`); the `ms-template-vN` sections below describe what it inherited, and its own versions are
+`isc2-template-vN` (see the last section).
 
 ## What is engine and what is course
 
@@ -36,8 +39,8 @@ Never change `storagePrefix` after learners have used a course: their saved prog
 
 ## Change the engine
 
-1. Make the change here, in `CourseTemplate`, with tests. The sample course must still build and pass.
-2. Bump `templateVersion` in this folder's `course.config.js` (for example `template-v2`), run
+1. Make the change here, in `ISC2CourseTemplate`, with tests. The sample course must still build and pass.
+2. Bump `templateVersion` in this folder's `course.config.js` (for example `isc2-template-v2`), run
    `node scripts/sync-template.js --write-manifest`, commit and tag.
 3. For each course: `node scripts/sync-template.js ../<Course>` (dry run), then `--apply`, then in the course
    `npm run check:question-sync && npm test`, review the diff, commit.
@@ -171,3 +174,105 @@ does not write `course.config.js` (except `templateVersion`) or `content/src/`, 
 - Practice quiz: for an interactive item (`type` dropdown / match / order / hotspot / sim) the explanation no longer
   starts with "The correct answer is: A. I worked through this scenario…". That text is only the plain-choice
   fallback (`opts`/`ans`) that every bank item carries; the real key is shown in the controls after submitting.
+
+## isc2-template-v1
+
+ISC2 features. Every field below is optional and back-compatible: a course without it builds and behaves exactly as on
+ms-template-v9 (no new markup in the generated regions, no new `window.COURSE` keys apart from `vendor`, no new sidebar link,
+setting or practice mode).
+Shapes are checked by `build-content.js` (a bad value fails the build); behaviour by `tests/isc2-cat.test.js`,
+`tests/isc2-outline.test.js`, `tests/isc2-journey.test.js` and `tests/isc2-manager.test.js`.
+
+**Practice-question fields** (`content/src/chN.js` `practice` items; copied into `quiz_data.js` only when given):
+
+- `level`: 1 (easy), 2 (medium) or 3 (hard). Becomes `diff` -1, 0 or +1 unless `diff` is given.
+- `diff`: item difficulty in logits (about -3..3, must be within -4..4), used by the adaptive exam.
+- `manager`: plain text (escaped when shown), the "Think like a manager" reasoning.
+- `obj`: objective number (`'1.2'`) or an array of them.
+
+Provided-set items (`quiz_data_full.js`, nums >= 1000) may carry `diff`, `manager` and `obj` directly, and `voteShare`
+(0..1, the share of a community that chose the final key): with no `diff` or `level`, the adaptive exam uses
+`diff = -ln(p / (1 - p))` clipped to -2.5..2.5. Items with none of these get 0. Knowledge-check items
+(`knowledgeChecks`) accept `manager` too.
+
+**F1 Adaptive exam (CAT)**: `course.config.js` `exam.mode: 'cat'` (`'linear'` or absent keeps the fixed-length exam only)
+and `exam.cat: { minItems: 100, maxItems: 150, pretestItems: 25, minutes: 180, minOperationalForResult: 75,
+confidence: 0.95, passTheta: 0 }` (these are the defaults; `pretestItems < minItems <= maxItems`). The Practice Quiz
+setup then offers "Adaptive exam (CAT)" next to Training and the linear Exam Mode. The maths is
+`content/study-spa/assets/cat-engine.js` (UMD: `window.SbCat` in the page, `require()` in tests):
+
+- Rasch (1PL) model; ability is the EAP estimate on a grid from -4 to 4 in steps of 0.05 with a N(0, 1) prior, and SE is
+  the posterior standard deviation. Pretest items are never part of an estimate.
+- Selection: the domain furthest below its target share (weights of the outline in force, F2, else `pct`), then one of
+  the 5 unused items in that domain whose difficulty is closest to the estimate. The first scored item aims at
+  `passTheta - 1.5`. A domain with no items left borrows from the domain with the nearest weight; the result says so.
+- `pretestItems` random positions within the first `minItems` are unscored pretest items.
+- End rules, in this order: confidence (after `minItems`, the interval theta +- z * SE, z two-sided from `confidence`,
+  excludes `passTheta`; pass when theta > passTheta), maximum length (`maxItems`; pass when the final theta >
+  passTheta), run out of time (fewer than `minOperationalForResult` scored or fewer than `minOperationalForResult +
+  pretestItems` items in all is an automatic fail; otherwise pass only when the running estimate stayed above
+  `passTheta` after each of the last `minOperationalForResult` scored items). A bank that runs out ends the exam like
+  the maximum-length rule. "End exam" scores the attempt as if time had run out.
+- Domain proficiency band: each domain's EAP estimate theta_d and SE_d from that domain's scored items only (same
+  prior). **Above** if theta_d > passTheta + 0.5 * SE_d, **Below** if theta_d < passTheta - 0.5 * SE_d, else **Near**.
+- UI: one item at a time with "Confirm answer and continue" (no Previous, flag or review), a time-left timer, a "breaks
+  count against your time" notice and a polite live region announcing "Item N". The result shows PASS/FAIL, the end
+  rule, items (scored / pretest), time, the proficiency table and a full review with explanations and manager
+  callouts (the real exam has no review). Attempts are saved in localStorage `${storagePrefix}_cat_history` as
+  `{ date, result, rule, items, minutes, bands }` (last 50) and the last 5 are listed on the setup card.
+
+**F2 Exam outline versions**: `content/src/meta.js` may export `outlines: [{ id, label, effective: 'YYYY-MM-DD',
+until?, domainNames?: { '<domain id>': 'name' }, weights: { '<domain id>': pct }, ranges?: { '<domain id>': '12–16%' },
+changes?: { '<objective>': 'text' }, source?: 'https://…' }]`. Weights must name every domain id and sum to 100
+(fractions such as 13.6 are fine). The active outline is the newest whose `effective` is on or before the learner's
+exam date (Settings, "My exam date", saved as `examDate` in the `sx_settings` key), or today without a date; before
+every outline, the earliest. The Exam Domains page gets an "Exam outline versions" card: a weights table with a column
+per outline (the active one highlighted), and for each outline with changes a "What changes on <date>" list built from
+renamed domains, weight changes against the previous outline and `changes`, with a link to `source`. While an outline
+with `domainNames` is active, the Exam Domains page, the practice-exam breakdown and the adaptive-exam result show the
+new names (question `topic` keys stay the meta.js names). Practice-exam and adaptive decks take their weights from the
+active outline (falling back to `pct`).
+
+**F3 Manager mindset**: `course.config.js` `isc2: { highlightQualifiers: true }` adds the Settings toggle "Highlight
+qualifiers" (default on; `highlightQualifiers: false` makes it default off). When on, BEST, MOST, MOST LIKELY, FIRST,
+PRIMARY, LEAST, NOT, EXCEPT, MAIN and GREATEST (whole words, upper case only) in question stems are wrapped in
+`<mark class="qualifier">`, always after the stem is escaped. The practice quiz "Questions to include" filter gains
+"Manager-style questions" (items with `manager` or a qualifier in the stem) when the course has `isc2` or any item has
+`manager`. Items with `manager` show a "Think like a manager" callout after answering (training mode), in the
+practice-exam review, in the adaptive-exam review and in knowledge checks.
+
+**F4 Certification Journey**: `course.config.js` `certification: { title?, checked: 'YYYY-MM-DD', experienceYears,
+domainsRequired, waiverYears, waiverCredentials: [...], associateYears, endorsementMonths, fullTimeHoursPerWeek,
+partTimeMinHours, partTimeMaxHours, hoursPerYear, cpe: { cycleYears, total, groupAMin, groupBMax?, amf },
+retake: { waits: [30, 60, 90], maxPer12Months }, endorsementSteps?: [...], sources: [{ title, url (https) }] }`
+adds a "Certification Journey" sidebar page (maths in `assets/journey.js`, UMD `window.SbJourney`; data in
+localStorage `${storagePrefix}_journey`):
+
+- Experience calculator: jobs (title, start, end, hours per week, internship, domains). Full time (>= fullTimeHoursPerWeek)
+  counts calendar time; part time (partTimeMinHours..partTimeMaxHours) counts by hours with hoursPerYear = 12 months;
+  fewer hours count nothing; an internship counts by the same rules (flagged: proof on letterhead). Overlapping days
+  count once (per day, the sum of hours capped at one full-time day). The waiver is worth waiverYears, never more.
+  Shows months credited, domains covered and "eligible" or the Associate path deadline (pass date + associateYears).
+- Endorsement checklist with the deadline pass date + endorsementMonths (checklist text from `endorsementSteps`, or a
+  generic default).
+- CPE tracker: cycle start date, entries (date, activity, Group A/B, credits, note), progress against `total` and
+  `groupAMin` (Group B counts up to `groupBMax`, default total - groupAMin), cycle end, next AMF date; export JSON or
+  CSV (cells that look like formulas are prefixed with '), import JSON (invalid entries are dropped, duplicates skipped).
+- Retake planner: past attempt dates give the earliest next date (wait after attempt 1, 2, 3 from `waits`, the last
+  wait repeating) and attempts left in the 12 months up to it (`maxPer12Months`; the window is (date - 12 months, date]).
+- The `sources` links and "Rules checked on `checked`" are shown at the top.
+
+**F5 ISC2 wording and labels**: `exam.scoring: 'isc2'` (with `passScaled` 700 / `maxScaled` 1000 as defaults): result
+screens say pass/fail, that ISC2 uses 700 of 1000 as the passing standard but gives no numeric score, and that failing
+candidates see Above / Near / Below proficiency. The linear practice exam keeps `passPct` as its PASS/NOT YET readiness
+line and adds a band per domain from percent correct (Above >= passPct + 10, Below < passPct - 10, else Near).
+`course.config.js` `links: { label, labsLabel, labsNote? }` replaces "Read on Microsoft Learn" (topic `learnLinks`) and the
+"Hands-on on Microsoft Learn" card heading (chapter `learnLabs`); without `links` both keep the Microsoft text.
+`vendor` is passed to the page as `COURSE.vendor`.
+
+Also in v1: the exam-mode settings card shows `exam.minutes` instead of a fixed "165", and the page declares an empty
+favicon so static hosts log no 404. The sample course is ISC2-style (vendor ISC2, `exam.mode: 'cat'` with
+`{ minItems: 6, maxItems: 10, pretestItems: 2, minutes: 15, minOperationalForResult: 4 }` for its 15-item bank, two
+outlines switching on 2027-04-15, `certification` with CISSP's numbers, `manager` notes and `level` on practice items).
+`sync-template.js` does not write `course.config.js` (except `templateVersion`) or `content/src/`, so a course adds these
+settings itself.

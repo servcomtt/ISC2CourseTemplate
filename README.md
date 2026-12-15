@@ -1,9 +1,13 @@
-# MSCourseTemplate — Microsoft Study Buddy engine
+# ISC2CourseTemplate — ISC2 Study Buddy engine
 
-Shared code for the Microsoft Study Buddy exam-prep apps (AI-103, SC-200, AI-901, AZ-104, AZ-700, MD-102, SC-300),
-with a small sample course so the engine can be built and tested on its own. Each course keeps its own content and
-syncs this engine. Started from the CompTIA CourseTemplate at template-v11 (its history is kept, so CompTIA fixes can be
-cherry-picked); it is a separate engine from then on, versioned `ms-template-vN`. See [docs/TEMPLATE.md](docs/TEMPLATE.md).
+Shared code for the ISC2 Study Buddy exam-prep apps (CC, SSCP, CCSP, CISSP), with a small ISC2-style sample course so the
+engine can be built and tested on its own. Each course keeps its own content and syncs this engine. Forked from
+MSCourseTemplate at ms-template-v9 (its history is kept, so Microsoft and CompTIA fixes can be cherry-picked); it is a
+separate engine from then on, versioned `isc2-template-vN`. Repository: github.com/servcomtt/ISC2CourseTemplate
+(local copy H:\COURSES\ISC2\ISC2CourseTemplate). See [docs/TEMPLATE.md](docs/TEMPLATE.md).
+
+ISC2 features (isc2-template-v1): computerized adaptive exam simulation (CAT), exam outline versions by exam date,
+"Think like a manager" callouts and qualifier highlighting, a Certification Journey page and ISC2 pass/fail wording.
 
 ```bash
 npm install

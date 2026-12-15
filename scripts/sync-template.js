@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * sync-template.js — copy the shared engine from MSCourseTemplate into a course, or refresh the template manifest.
+ * sync-template.js — copy the shared engine from ISC2CourseTemplate into a course, or refresh the template manifest.
  *
- *   node scripts/sync-template.js --write-manifest           (in MSCourseTemplate) record engine hashes for this version
+ *   node scripts/sync-template.js --write-manifest           (in ISC2CourseTemplate) record engine hashes for this version
  *   node scripts/sync-template.js <course-dir>               dry run: list what would change in the course
  *   node scripts/sync-template.js <course-dir> --apply       copy engine files, merge package.json, rebuild content
  *   add --force to apply over uncommitted engine changes in the course's git working tree

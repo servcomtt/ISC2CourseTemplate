@@ -16,6 +16,7 @@ const root = path.join(__dirname, '..');
 const spa = path.join(root, 'content', 'study-spa');
 const html = fs.readFileSync(path.join(spa, 'index.html'), 'utf8');
 const meta = require(path.join(root, 'content', 'src', 'meta.js'));
+const course = require(path.join(root, 'course.config.js'));
 const B = require(path.join(root, 'scripts', 'build-content.js')); // exports helpers, builds nothing when required
 
 function slice(from, to) {
@@ -151,7 +152,9 @@ test('chapter learnLabs: "Hands-on on Microsoft Learn" card, https only, optiona
   const c = { id: 'chX', learnLabs: [{ title: 'Lab <1>', url: 'https://learn.microsoft.com/a', minutes: 30 }, { title: 'Bad', url: 'http://x.com' }, { title: 'JS', url: 'javascript:1' }, { title: 'No min', url: 'https://learn.microsoft.com/b' }] };
   const h = B.learnLabsHtml(c);
   assert.match(h, /id="learnlabs-chX"/);
-  assert.match(h, /Hands-on on Microsoft Learn/);
+  // isc2-template-v1: course.config.js links.labsLabel replaces the default heading
+  const label = (course.links && course.links.labsLabel) || 'Hands-on on Microsoft Learn';
+  assert.ok(h.includes(label.replace(/&/g, '&amp;')), label);
   assert.match(h, /<a href="https:\/\/learn\.microsoft\.com\/a" target="_blank" rel="noopener noreferrer">Lab &lt;1&gt;<\/a> <span class="ll-min">\(about 30 min\)<\/span>/);
   assert.match(h, /learn\.microsoft\.com\/b" target="_blank" rel="noopener noreferrer">No min<\/a><\/li>/);
   assert.doesNotMatch(h, /x\.com|javascript:/);

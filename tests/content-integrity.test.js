@@ -159,7 +159,7 @@ test('generated KNOWLEDGE_CHECKS region matches the chapter sources', () => {
     const src = d.knowledgeChecks || [];
     if (!src.some((x) => x && x.length)) { assert.equal(ctx.KC[c.id], undefined, `${c.id} should have no knowledge checks`); continue; }
     assert.equal(ctx.KC[c.id].length, d.topics.length, `${c.id} one entry per topic`);
-    d.topics.forEach((_, i) => assert.equal(JSON.stringify(ctx.KC[c.id][i]), JSON.stringify((src[i] || []).map((it) => ({ q: it.q, opts: it.opts, ans: it.ans, explain: it.explain }))), `${c.id} topic ${i} rebuilt`));
+    d.topics.forEach((_, i) => assert.equal(JSON.stringify(ctx.KC[c.id][i]), JSON.stringify((src[i] || []).map((it) => Object.assign({ q: it.q, opts: it.opts, ans: it.ans, explain: it.explain }, it.manager ? { manager: it.manager } : {}))), `${c.id} topic ${i} rebuilt`));
   }
   for (const c of meta.chapters) {
     const d = require(path.join(root, 'content', 'src', c.id + '.js'));

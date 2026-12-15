@@ -102,11 +102,11 @@ test('vocabulary defaults to Domain/Objective and follows course.config.js vocab
   }
 });
 
-test('scoring: percent by default, scaled adds 700/1000 defaults; sample course is scaled', () => {
+test('scoring: percent by default, scaled adds 700/1000 defaults (isc2-template-v1: the sample course uses isc2)', () => {
   assert.equal(L.sbScoring({ passPct: 75 }).scaled, false);
   const s = L.sbScoring({ scoring: 'scaled', passPct: 75 });
   assert.equal(s.scaled, true); assert.equal(s.passScaled, 700); assert.equal(s.maxScaled, 1000);
-  assert.equal(course.exam.scoring, 'scaled');
+  assert.ok(['scaled', 'isc2'].includes(course.exam.scoring));
   const results = slice('function pqShowResults', '// Score boxes');
   assert.match(results, /scaled score from 1 to \$\{SCORING\.maxScaled\}/);
   assert.match(results, /only a practice readiness line, not a predicted scaled score/);

@@ -50,11 +50,93 @@ const V = (() => {
   return { domain, domains, objective, objectives, domainLc: domain.toLowerCase(), domainsLc: domains.toLowerCase(), objectiveLc: objective.toLowerCase(), objectivesLc: objectives.toLowerCase() };
 })();
 // ms-template-v2 exam scoring: 'percent' (default, back-compat) or 'scaled' (Microsoft: 1-1000, 700 to pass).
+// isc2-template-v1: 'isc2' (pass/fail plus domain proficiency; 700 of 1000 is the passing standard, no score is given) and
+// exam.mode 'cat' (adaptive exam simulation, settings in exam.cat; 'linear' or absent keeps the fixed-length exam only).
+const CAT_DEFAULTS = { minItems: 100, maxItems: 150, pretestItems: 25, minutes: 180, minOperationalForResult: 75, confidence: 0.95, passTheta: 0 };
 function examPublic() {
   const e = Object.assign({}, course.exam);
-  e.scoring = e.scoring === 'scaled' ? 'scaled' : 'percent';
-  if (e.scoring === 'scaled') { e.passScaled = e.passScaled || 700; e.maxScaled = e.maxScaled || 1000; }
+  e.scoring = ['scaled', 'isc2'].includes(e.scoring) ? e.scoring : 'percent';
+  if (e.scoring === 'scaled' || e.scoring === 'isc2') { e.passScaled = e.passScaled || 700; e.maxScaled = e.maxScaled || 1000; }
+  if (e.mode === 'cat') {
+    e.cat = Object.assign({}, CAT_DEFAULTS, e.cat || {});
+    if (!(e.cat.minItems <= e.cat.maxItems) || e.cat.pretestItems >= e.cat.minItems) throw new Error('exam.cat: need pretestItems < minItems <= maxItems');
+  } else if (e.mode !== undefined && e.mode !== 'linear') throw new Error(`exam.mode must be 'linear' or 'cat', not ${JSON.stringify(e.mode)}`);
   return e;
+}
+// ---------- isc2-template-v1: exam outline versions (meta.js `outlines`) ----------
+// [{ id, label, effective: 'YYYY-MM-DD', until?, domainNames?: { '<domain id>': name }, weights: { '<domain id>': pct },
+//    ranges?, changes?: { '<objective>': 'text' }, source?: https URL }]. Weights must cover every domain and sum to 100.
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const fmtDate = (s) => { const [y, m, d] = String(s).split('-').map(Number); return `${d} ${MONTH_NAMES[m - 1]} ${y}`; };
+const outlines = (() => {
+  if (meta.outlines === undefined) return [];
+  if (!Array.isArray(meta.outlines)) throw new Error('meta.js outlines must be an array');
+  const ids = meta.domains.map((d) => String(d.id));
+  return meta.outlines.map((o, i) => {
+    const at = `meta.js outlines[${i}]`;
+    if (!o || !o.id || !o.label) throw new Error(`${at}: id and label are required`);
+    if (!ISO_DATE.test(String(o.effective || ''))) throw new Error(`${at}: effective must be YYYY-MM-DD`);
+    if (o.until !== undefined && !ISO_DATE.test(String(o.until))) throw new Error(`${at}: until must be YYYY-MM-DD`);
+    const w = o.weights || {};
+    const keys = Object.keys(w);
+    if (keys.some((k) => !ids.includes(k)) || ids.some((k) => !(Number(w[k]) >= 0))) throw new Error(`${at}: weights must give every domain id (${ids.join(', ')}) and no others`);
+    const sum = ids.reduce((n, k) => n + Number(w[k]), 0);
+    if (Math.abs(sum - 100) > 0.01) throw new Error(`${at}: weights sum to ${sum}, not 100`);
+    const out = { id: String(o.id), label: String(o.label), effective: String(o.effective), weights: Object.fromEntries(ids.map((k) => [k, Number(w[k])])) };
+    if (o.until) out.until = String(o.until);
+    if (o.domainNames) out.domainNames = Object.fromEntries(Object.entries(o.domainNames).filter(([k]) => ids.includes(k)).map(([k, v]) => [k, String(v)]));
+    if (o.ranges) out.ranges = Object.fromEntries(Object.entries(o.ranges).filter(([k]) => ids.includes(k)).map(([k, v]) => [k, String(v)]));
+    if (o.changes) out.changes = Object.fromEntries(Object.entries(o.changes).map(([k, v]) => [String(k), String(v)]));
+    if (o.source && /^https:\/\//i.test(String(o.source))) out.source = String(o.source);
+    return out;
+  }).sort((a, b) => (a.effective < b.effective ? -1 : a.effective > b.effective ? 1 : 0));
+})();
+const pctText = (n) => `${Math.round(Number(n) * 100) / 100}%`;
+// Exam Domains page: a weights table with a column per outline (the page script highlights the one in force for the
+// learner's exam date) and a "What changes on <date>" list per outline that has `changes` or `domainNames`.
+function outlinesHtml() {
+  if (!outlines.length) return '';
+  const q = (x) => esc(x).replace(/"/g, '&quot;');
+  const head = outlines.map((o) => `<th scope="col" data-outline="${q(o.id)}">${esc(o.label)}<span class="outline-eff">from ${esc(fmtDate(o.effective))}</span></th>`).join('');
+  const rows = meta.domains.map((d) => `            <tr><th scope="row">${esc(d.id)} <span data-domain-name="${q(d.id)}">${esc(d.name)}</span></th>${outlines.map((o) => `<td data-outline="${q(o.id)}">${esc(o.ranges && o.ranges[d.id] ? (/%$/.test(o.ranges[d.id]) ? o.ranges[d.id] : o.ranges[d.id] + '%') : pctText(o.weights[d.id]))}</td>`).join('')}</tr>`).join('\n');
+  const prev = (i) => (i > 0 ? outlines[i - 1] : null);
+  const changes = outlines.map((o, i) => {
+    const items = [];
+    Object.entries(o.domainNames || {}).forEach(([id, name]) => {
+      const p = prev(i), base = meta.domains.find((d) => String(d.id) === id);
+      const before = (p && p.domainNames && p.domainNames[id]) || (base && base.name) || id;
+      if (before !== name) items.push(`          <li><strong>${esc(V.domain)} ${esc(id)}</strong> is renamed: ${esc(before)} becomes ${esc(name)}.</li>`);
+    });
+    const p = prev(i);
+    if (p) meta.domains.forEach((d) => {
+      const a = p.weights[d.id], b = o.weights[d.id];
+      if (a !== b) items.push(`          <li><strong>${esc(V.domain)} ${esc(d.id)}</strong> weight: ${esc(pctText(a))} becomes ${esc(pctText(b))}.</li>`);
+    });
+    Object.entries(o.changes || {}).forEach(([obj, text]) => items.push(`          <li><strong>${esc(V.objective)} ${esc(obj)}</strong>: ${esc(text)}</li>`));
+    if (!items.length) return '';
+    return `        <div class="outline-changes" data-outline="${q(o.id)}">
+          <h4 id="outline-changes-${q(o.id)}">What changes on ${esc(fmtDate(o.effective))}</h4>
+          <ul class="topic-list" aria-labelledby="outline-changes-${q(o.id)}">
+${items.join('\n')}
+          </ul>
+${o.source ? `          <p class="outline-source"><a href="${q(o.source)}" target="_blank" rel="noopener noreferrer">Source: ${esc(o.label)}</a></p>\n` : ''}        </div>`;
+  }).filter(Boolean).join('\n');
+  return `      <div class="card outlines-card" id="outlines-card">
+        <h3><span class="icon">🗓️</span> Exam outline versions</h3>
+        <p class="outline-status" id="outline-status" role="status" aria-live="polite">The outline in force is chosen from your exam date (Settings, "My exam date"), or today when no date is set.</p>
+        <div class="numbers-wrap">
+          <table class="numbers-table outlines-table">
+            <caption class="gs-sr-only">${esc(V.domain)} weights in each exam outline version</caption>
+            <thead><tr><th scope="col">${esc(V.domain)}</th>${head}</tr></thead>
+            <tbody>
+${rows}
+            </tbody>
+          </table>
+        </div>
+${changes}
+      </div>
+`;
 }
 // ---------- answer-position rebalance ----------
 // Authored sets sometimes put the correct answer in the same slot almost every time, which lets a learner pass by always
@@ -201,7 +283,7 @@ function legacyPairs() {
 }
 // Public, non-secret course settings for the browser (window.COURSE). Never put keys or private paths here.
 function coursePublic() {
-  return {
+  return Object.assign({
     slug: course.slug,
     name: course.name,
     shortName: course.shortName,
@@ -213,7 +295,28 @@ function coursePublic() {
     ai: { topicArea: (course.ai && course.ai.topicArea) || 'concepts' },
     templateVersion: course.templateVersion,
     chapters: chapters.map((c) => c.id),
-  };
+  }, isc2Public());
+}
+// isc2-template-v1 public settings, each only when the course configures it (a course without them gets none of these keys).
+const safeHttps = (u) => (/^https:\/\//i.test(String(u || '')) ? String(u) : '');
+function isc2Public() {
+  const out = {};
+  if (course.vendor) out.vendor = String(course.vendor);
+  if (course.links && typeof course.links === 'object') {
+    const l = {};
+    if (course.links.label) l.label = String(course.links.label);
+    if (course.links.labsLabel) l.labsLabel = String(course.links.labsLabel);
+    if (Object.keys(l).length) out.links = l;
+  }
+  if (course.isc2 && typeof course.isc2 === 'object') out.isc2 = { highlightQualifiers: course.isc2.highlightQualifiers !== false };
+  if (outlines.length || course.certification || (course.exam && course.exam.mode === 'cat')) out.domains = meta.domains.map((d) => ({ id: String(d.id), name: d.name, pct: d.pct }));
+  if (outlines.length) out.outlines = outlines;
+  if (course.certification && typeof course.certification === 'object') {
+    const c = JSON.parse(JSON.stringify(course.certification));
+    c.sources = (Array.isArray(c.sources) ? c.sources : []).filter((x) => x && safeHttps(x.url)).map((x) => ({ title: String(x.title || x.url), url: String(x.url) }));
+    out.certification = c;
+  }
+  return out;
 }
 // Dark and high-contrast themes show domain text in the domain's own (bright) colour; light themes use the AA `text` shade.
 function domainThemeCss() {
@@ -256,9 +359,11 @@ const PQ_STATS_KEY = '${jsq(coursePublic().storagePrefix)}_pq_stats';`;
 }
 
 // ---------- HTML: domains page ----------
+// With outline versions, domain names are wrapped so the page can show an outline's renamed domain (domainNames).
+const dname = (d) => (outlines.length ? `<span data-domain-name="${esc(String(d.id)).replace(/"/g, '&quot;')}">${esc(d.name)}</span>` : esc(d.name));
 function domainsHtml() {
   const rows = meta.domains.map((d) => `        <div class="domain-row">
-          <div class="domain-name">${d.id} ${esc(d.name)}</div>
+          <div class="domain-name">${d.id} ${dname(d)}</div>
           <div class="domain-bar-wrap"><div class="domain-bar" style="width:${d.pct}%;background:${d.color}"></div></div>
           <div class="domain-pct" style="color:${textRef(d)}">${esc(weightLabel(d))}</div>
         </div>`).join('\n');
@@ -266,7 +371,7 @@ function domainsHtml() {
         <div class="accordion-header" onclick="toggleAccordion(this)">
           <div class="acc-left">
             <span class="acc-badge" style="background:${d.bg};color:${textRef(d)}">${d.id}</span>
-            <span>${esc(d.name)}</span>
+            <span>${dname(d)}</span>
             <span class="acc-pct">— ${esc(weightLabel(d))} of exam</span>
           </div>
           <span class="acc-arrow">▶</span>
@@ -294,7 +399,7 @@ ${o.bullets.map((b) => `                  <li>${esc(b)}</li>`).join('\n')}
         <h3><span class="icon">🎯</span> ${esc(V.domain)} Weightings</h3>
 ${rows}
       </div>
-      <div class="section-title">Exam ${esc(V.objectives)} — Click Any ${esc(V.domain)} to Expand</div>
+${outlinesHtml()}      <div class="section-title">Exam ${esc(V.objectives)} — Click Any ${esc(V.domain)} to Expand</div>
 ${acc}
       <div class="card">
         <h3><span class="icon">📋</span> Exam Details</h3>
@@ -368,12 +473,16 @@ function allNumbersHtml() {
 ${list.length ? numbersTableHtml(list, true) + '\n' : ''}${numbersConfused.length ? confusedHtml(numbersConfused, true, 'confused-all') + '\n' : ''}      </div>`;
 }
 // ms-template-v3 chapter "Hands-on on Microsoft Learn" card: learnLabs [{ title, url (https), minutes? }].
+// isc2-template-v1: course.config.js links.labsLabel replaces the heading (and links.labsNote the line under it).
 function learnLabsHtml(c) {
   const ok = (c.learnLabs || []).filter((l) => l && safeUrl(l.url));
   if (!ok.length) return '';
+  const L = course.links || {};
+  const label = L.labsLabel ? String(L.labsLabel) : 'Hands-on on Microsoft Learn';
+  const note = L.labsNote ? String(L.labsNote) : (L.labsLabel ? 'Hands-on exercises. They open in a new tab.' : 'Official exercises in your own Azure subscription. They open in a new tab.');
   return `      <div class="card learn-labs-card" id="learnlabs-${c.id}">
-        <h3><span class="icon">🧑‍💻</span> Hands-on on Microsoft Learn</h3>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">Official exercises in your own Azure subscription. They open in a new tab.</p>
+        <h3><span class="icon">🧑‍💻</span> ${esc(label)}</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">${esc(note)}</p>
         <ul class="topic-list learn-lab-list">
 ${ok.map((l) => `          <li><a href="${esc(safeUrl(l.url)).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${esc(l.title || l.url)}</a>${Number.isFinite(l.minutes) && l.minutes > 0 ? ` <span class="ll-min">(about ${Math.round(l.minutes)} min)</span>` : ''}</li>`).join('\n')}
         </ul>
@@ -396,7 +505,7 @@ function knowledgeChecksJs() {
   chapters.forEach((c) => {
     const kc = c.knowledgeChecks || [];
     if (!kc.some((x) => Array.isArray(x) && x.length)) return;
-    out[c.id] = c.topics.map((_, i) => (Array.isArray(kc[i]) ? kc[i] : []).map((it) => ({ q: it.q, opts: it.opts, ans: it.ans, explain: it.explain })));
+    out[c.id] = c.topics.map((_, i) => (Array.isArray(kc[i]) ? kc[i] : []).map((it) => Object.assign({ q: it.q, opts: it.opts, ans: it.ans, explain: it.explain }, typeof it.manager === 'string' && it.manager.trim() ? { manager: it.manager } : {})));
   });
   return `const KNOWLEDGE_CHECKS = ${json(out)};`;
 }
@@ -511,7 +620,7 @@ function titlesJs() {
 ${ch},
   'admin-qbank-dashboard': 'Question Bank', 'admin-qbank-import': 'Import Questions',
   'admin-qbank-review': 'Review Studio', 'admin-qbank-drafts': 'Draft Queue',
-  'admin-qbank-browse': 'Browse Question Bank'
+  'admin-qbank-browse': 'Browse Question Bank'${course.certification ? ",\n  journey: 'Certification Journey'" : ''}
 };`;
 }
 const byChapter = (fn) => `{\n${chapters.map((c) => `  ${c.id}: ${fn(c)}`).join(',\n')}\n}`;
@@ -530,6 +639,30 @@ function acronymQuizJs() {
 }
 
 // ---------- practice bank ----------
+// isc2-template-v1 optional item fields, copied only when given: `level` 1-3 -> `diff` -1/0/+1 (unless `diff` is given;
+// a logit, about -3..3, used by the adaptive exam), `manager` (plain text, "Think like a manager"), `obj` (objective
+// number string or array of them).
+function practiceExtras(p, c) {
+  const at = `${c.id} practice "${String(p.q).slice(0, 40)}"`;
+  const x = {};
+  if (p.diff !== undefined) {
+    if (!Number.isFinite(Number(p.diff)) || Math.abs(Number(p.diff)) > 4) throw new Error(`${at}: diff must be a number from -4 to 4`);
+    x.diff = Number(p.diff);
+  } else if (p.level !== undefined) {
+    if (![1, 2, 3].includes(Number(p.level))) throw new Error(`${at}: level must be 1, 2 or 3`);
+    x.diff = Number(p.level) - 2;
+  }
+  if (p.manager !== undefined) {
+    if (typeof p.manager !== 'string' || !p.manager.trim()) throw new Error(`${at}: manager must be non-empty plain text`);
+    x.manager = p.manager;
+  }
+  if (p.obj !== undefined) {
+    const list = Array.isArray(p.obj) ? p.obj.map(String) : [String(p.obj)];
+    if (!list.length || list.some((o) => !Object.prototype.hasOwnProperty.call(meta.objectives || {}, o) && !/^\d+(\.\d+)*$/.test(o))) throw new Error(`${at}: obj must be objective numbers`);
+    x.obj = Array.isArray(p.obj) ? list : list[0];
+  }
+  return x;
+}
 function buildPractice() {
   const topicOf = (c) => meta.domains.find((d) => d.id === c.domain).name;
   let num = 0;
@@ -540,7 +673,7 @@ function buildPractice() {
       num++;
       const letters = 'ABCDEF'.slice(0, p.o.length).split('');
       const topic = topicOf(c);
-      bank.push({ num, q: p.q, opts: letters.map((L, k) => [L, p.o[k]]), ans: p.a, topic });
+      bank.push(Object.assign({ num, q: p.q, opts: letters.map((L, k) => [L, p.o[k]]), ans: p.a, topic }, practiceExtras(p, c)));
       const correct = p.a.split('');
       expl[String(num)] = {
         correct: correct.map((L) => `<strong>${L})</strong> <strong>${esc(p.o[letters.indexOf(L)])}</strong> is correct.`).join(' ') + ` <br>${p.e}`,
@@ -696,4 +829,4 @@ function main() {
 }
 // Run as a script: build. Required (tests): export the pure helpers without writing anything.
 if (require.main === module) main();
-else module.exports = { weightLabel, seedLabTitle, fcExtraHtml, learnLabsHtml, confusedHtml, legacyPairs, questionImages };
+else module.exports = { weightLabel, seedLabTitle, fcExtraHtml, learnLabsHtml, confusedHtml, legacyPairs, questionImages, outlines, outlinesHtml, fmtDate, practiceExtras, coursePublic, examPublic };

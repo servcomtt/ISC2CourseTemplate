@@ -2,6 +2,7 @@
 // SAMPLE course outline for the Study Buddy template. A real course replaces this file with its exam objectives:
 // domains (id, name, pct weight, optional range label such as '40–50%' (ms-template-v3), colours, objectives), chapters (id, domain, title, desc, tags, hero, objectives),
 // examDetails and examTips. Chapter ids must match the chN.js files in this folder.
+// isc2-template-v1 (optional): outlines, the exam outline versions (see docs/TEMPLATE.md). This ISC2-style sample has two.
 const O = (num, title, bullets) => ({ num, title, bullets });
 
 const objectives = {
@@ -35,14 +36,24 @@ const chapters = [
   ch('ch2', '2.0', 'Security Fundamentals', 'The CIA triad, least privilege, authentication factors and encryption basics.', ['CIA', 'MFA', 'Encryption', 'Hashing'], 'Learn the principles behind every security control and apply the most common ones.', ['2.1', '2.2']),
 ];
 
+// Exam outline versions: the newest one whose `effective` date is on or before the learner's exam date is in force.
+const outlines = [
+  { id: '2024', label: 'April 2024 outline', effective: '2024-04-15', until: '2027-04-14', weights: { '1.0': 45, '2.0': 55 } },
+  { id: '2027', label: 'April 2027 outline', effective: '2027-04-15', domainNames: { '2.0': 'Security Principles and Controls' }, weights: { '1.0': 40, '2.0': 60 },
+    changes: { '1.2': 'Encrypted DNS (DNS over HTTPS) is named under common services.', '2.2': 'Passkeys are named as a phishing-resistant authentication factor.' },
+    source: 'https://www.isc2.org/certifications' },
+];
+
 const examDetails = [
-  'Exam code EX0-001 (sample course shipped with the template)',
-  'Maximum of 30 questions: multiple-choice and performance-based',
-  '45 minutes',
+  'Exam code EX0-001 (ISC2-style sample course shipped with the template)',
+  'Computerized adaptive testing (CAT): 6 to 10 items in this sample, of which 2 are unscored pretest items',
+  'No going back: once you confirm an answer it cannot be reviewed or changed',
+  'Pass/fail result; failing candidates see Above / Near / Below proficiency for each domain',
 ];
 const examTips = [
   'Read the last sentence of the question first: it tells you what is being asked',
-  'Flag performance-based questions and return to them if you are short on time',
+  'Watch the qualifiers (BEST, FIRST, MOST, PRIMARY, LEAST): several options may be true, pick the one that answers the question',
+  'Think like a manager: protect people first, then follow policy and business goals before reaching for a technical fix',
 ];
 
-module.exports = { domains, chapters, examDetails, examTips, objectives };
+module.exports = { domains, chapters, outlines, examDetails, examTips, objectives };
