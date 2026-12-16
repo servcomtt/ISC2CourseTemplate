@@ -1,5 +1,5 @@
 {
-  "version": "isc2-template-v2",
+  "version": "isc2-template-v3",
   "generated": "2026-12-16",
   "files": {
     ".dockerignore": "ed1d12bf3d3c7d5e",
@@ -14,7 +14,7 @@
     "content/study-spa/assets/journey.js": "46687da6ba72e95c",
     "content/study-spa/assets/styles.css": "93eabbf41b6f3cc3",
     "content/study-spa/db-client.js": "41e73f64e60b6908",
-    "content/study-spa/index.html": "7a3a42d4ef970511",
+    "content/study-spa/index.html": "361d1a0e7027ec30",
     "content/study-spa/labs.js": "c9b48331d9aff735",
     "content/study-spa/sb-ollama-config.SAMPLE.js": "e678a0e05e595068",
     "db/schema.pg.sql": "8f6bbd3ef728d1e7",
@@ -28,7 +28,7 @@
     "docs/OLLAMA_HTTPS.md": "afddddf1d81cff0e",
     "docs/PERFORMANCE_TESTING.md": "317be7dedd5700ae",
     "docs/SEARCH_PLAN.md": "506df794724cb0ab",
-    "docs/TEMPLATE.md": "7e719ce63a1076be",
+    "docs/TEMPLATE.md": "a83a8017428b5051",
     "index.html": "94edf4f47232e605",
     "middleware/security.js": "de197122770df3fd",
     "question-importer/Dockerfile": "b72c7245c4a74084",
@@ -42,7 +42,7 @@
     "question-importer/tests/question-detector.test.js": "78d8b3ba9fb70e03",
     "routes/ai.js": "94e15a5be45ab6c3",
     "routes/github-auth.js": "4dc56c33ea0cd89a",
-    "scripts/build-content.js": "5a121da4c3435a26",
+    "scripts/build-content.js": "fad36883b0d807b8",
     "scripts/check-question-sync.js": "3f810792a71f693d",
     "scripts/compare-blind.js": "fc5c9c6605313305",
     "scripts/make-audit-inputs.js": "ad97f4dd2baf9268",

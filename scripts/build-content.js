@@ -211,12 +211,13 @@ function navHtml() {
         <span class="nav-ch-arrow">›</span>
       </a>
       <div class="nav-ch-sub" id="nav-sub-${c.id}">
-        <a href="#" class="nav-sub-item" onclick="navChTab('${c.id}',0); return false;">📋 Topics</a>
-        <a href="#" class="nav-sub-item" onclick="navChTab('${c.id}',1); return false;">🏋️ Scenarios</a>
-        <a href="#" class="nav-sub-item" onclick="navChTab('${c.id}',2); return false;">🧪 Labs</a>
-        <a href="#" class="nav-sub-item" onclick="navChTab('${c.id}',3); return false;">🃏 Flashcards</a>
-        <a href="#" class="nav-sub-item" onclick="navChTab('${c.id}',4); return false;">❓ Quiz</a>
-        <a href="#" class="nav-sub-item" onclick="navChTab('${c.id}',5); return false;">📊 Summary</a>
+        <a href="#" class="nav-sub-item" data-tab="0" onclick="navChTab('${c.id}',0); return false;">📋 Topics</a>
+        <a href="#" class="nav-sub-item" data-tab="1" onclick="navChTab('${c.id}',1); return false;">🏋️ Scenarios</a>
+        <a href="#" class="nav-sub-item" data-tab="6" onclick="navChTab('${c.id}',6); return false;">💡 Tips</a>
+        <a href="#" class="nav-sub-item" data-tab="2" onclick="navChTab('${c.id}',2); return false;">🧪 Labs</a>
+        <a href="#" class="nav-sub-item" data-tab="3" onclick="navChTab('${c.id}',3); return false;">🃏 Flashcards</a>
+        <a href="#" class="nav-sub-item" data-tab="4" onclick="navChTab('${c.id}',4); return false;">❓ Quiz</a>
+        <a href="#" class="nav-sub-item" data-tab="5" onclick="navChTab('${c.id}',5); return false;">📊 Summary</a>
       </div>
     </div>
 `).join('\n');

@@ -280,3 +280,11 @@ settings itself.
 ## isc2-template-v2
 
 - Workflows: actions/setup-node v7 in CI and the Pages deploy (from Dependabot; replaces v4/v6).
+
+## isc2-template-v3
+
+- Chapter pages get a **Tips** tab, shown after Scenarios in the tab bar and the sidebar. It holds the chapter's
+  "Numbers to know" and "Commonly confused" card (chapter `numbers` / `numbersConfused`), which used to sit at the end of
+  the Topics tab. A chapter without them shows a short "No tips" card. Tab indices stay stable for saved state and
+  URLs: Tips is index 6 (slug `tips`) and `CH_TAB_ORDER` sets the display order; tab buttons and sidebar links carry
+  `data-tab`.
