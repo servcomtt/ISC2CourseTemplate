@@ -9,7 +9,7 @@
 // After editing, run: node scripts/build-content.js
 module.exports = {
   // Template version this course's engine files were last synced from (written by scripts/sync-template.js).
-  templateVersion: 'isc2-template-v1',
+  templateVersion: 'isc2-template-v2',
 
   // Identity
   slug: 'example',                 // lowercase; db course slug, window.SB_COURSE, docker names

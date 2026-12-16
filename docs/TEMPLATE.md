@@ -276,3 +276,7 @@ favicon so static hosts log no 404. The sample course is ISC2-style (vendor ISC2
 outlines switching on 2027-04-15, `certification` with CISSP's numbers, `manager` notes and `level` on practice items).
 `sync-template.js` does not write `course.config.js` (except `templateVersion`) or `content/src/`, so a course adds these
 settings itself.
+
+## isc2-template-v2
+
+- Workflows: actions/setup-node v7 in CI and the Pages deploy (from Dependabot; replaces v4/v6).
